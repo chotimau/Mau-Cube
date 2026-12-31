@@ -83,9 +83,10 @@ mau-cube/
 └── tsconfig.*.json           TypeScript configuration
 ```
 
-`src/solver`, `src/features` and `src/utils` contain only a short README.
-Their code arrives in later phases. `src/engine` now holds the Phase 3 cube
-engine; `src/engine/README.md` describes its API and conventions.
+`src/engine` holds the cube engine and cube validation (`src/engine/README.md`),
+and `src/solver` holds the Phase 4 Kociemba solver (`src/solver/README.md`).
+`src/features` and `src/utils` contain only a short README; their code arrives
+in later phases.
 
 ## 3. Frontend build
 
@@ -144,11 +145,26 @@ engine; `src/engine/README.md` describes its API and conventions.
   the Own Design, Puzzles and Random Scramble pages. When WebGL is missing, the
   panel shows a fallback message and disables its controls.
 
-## 5. Database
+## 5. Validation and solver (Phase 4)
+
+- `src/engine/validation.ts` checks cube legality: input shape, piece sets,
+  orientation sums and permutation parity, for both `CubeState` objects and
+  facelet strings. It returns typed issues with readable messages.
+- `src/solver/` is pure TypeScript with no Three.js or React imports. It uses
+  the existing `CubeState` and move utilities directly. `coordinates.ts` holds
+  the Kociemba phase-1 and phase-2 coordinate encodings; `tables.ts` builds
+  and caches the move and pruning tables once per process; `search.ts` is the
+  generator-based two-phase IDA*; `solver.ts` exposes `solveCube` (sync) and
+  `solveCubeAsync` (yields to the event loop) with validation, limits,
+  cancellation and verification on a clone of the input.
+- The solver is not connected to the interface in Phase 4. Future features
+  (Own Design, Puzzles, Random Scramble) call it from `src/solver`.
+
+## 6. Database
 
 See [database.md](./database.md). Only the desktop process opens SQLite.
 The frontend never receives the connection object.
 
-## 6. Decisions and rationale
+## 7. Decisions and rationale
 
 See [decisions.md](./decisions.md).

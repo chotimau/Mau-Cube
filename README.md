@@ -3,10 +3,12 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 3 — Cube Engine and 3D Interactions. The application has a
+**Status:** Phase 4 — Kociemba Two-Phase Solver. The application has a
 working desktop shell, persistent sidebar navigation, a pure TypeScript cube
-engine and an interactive 3D cube on the section pages. Solving, accounts and
-saved items are built in later phases.
+engine, an interactive 3D cube on the section pages, cube validation and a
+Kociemba Two-Phase solving engine (`src/solver/`). Solver controls in the
+interface, Own Design tools, puzzles, scramble generation, accounts and saved
+items are built in later phases.
 
 ## Technology
 
@@ -62,6 +64,8 @@ npm run lint
   colour palette, typography and screenshots
 - [docs/phase-3-report.md](docs/phase-3-report.md) — Phase 3 completion report,
   cube engine, 3D cube, controls, tests and screenshots
+- [docs/phase-4-report.md](docs/phase-4-report.md) — Phase 4 completion report,
+  cube validation, Kociemba Two-Phase solver, tables, tests and measurements
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 
@@ -76,7 +80,7 @@ src/
   services/    Application services (main process)
   database/    SQLite connection, migrations, repositories
   engine/      Pure cube engine: faces, cubies, moves, state utilities
-  solver/      Kociemba solver integration (Phase 4)
+  solver/      Kociemba Two-Phase solver and coordinate/pruning tables
   features/    Feature modules (Phases 5–7)
   utils/       Shared utilities
 tests/         Automated tests

@@ -99,6 +99,14 @@ environment; UI tests use jsdom through a file-level pragma.
   colours versus engine state, layer turns, Three.js `CubeModel` object graph.
 - `tests/cube-interaction.test.ts` — view rotation, drag-to-move, keyboard
   mapping and the turn scheduler (queueing, busy rejection, reset).
+- `tests/cube-validation.test.ts` — cube state and facelet validation: valid
+  solved and scrambled cubes, malformed states, colour counts, centres, twisted
+  corner, flipped edge and permutation parity.
+- `tests/kociemba-solver.test.ts` — solver tests: solved cube, all 18 single
+  moves, short and long seeded scrambles, superflip, repeated and deterministic
+  calls, asynchronous solving, invalid cubes and options, limits, cancellation
+  and verification on a clone. The first solver test builds the tables and has
+  a 30 s timeout on slower machines.
 
 ## Configuration files
 

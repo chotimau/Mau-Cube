@@ -13,6 +13,12 @@ Node.js.
 - `state.ts` — solved state, clone, compare, apply, reverse, solved check,
   facelets, serialise and deserialise.
 - `errors.ts` — `CubeEngineError`.
+- `validation.ts` — physical legality checks for `CubeState` objects
+  (`validateCubeState`) and 54-character facelet strings or arrays
+  (`validateFacelets`). Returns specific issues: malformed state, incomplete
+  input, facelet count, unknown colour, colour count, centre arrangement,
+  corner or edge pieces, corner orientation, edge orientation and permutation
+  parity. Phase 4 uses it before solving.
 
 State shape:
 

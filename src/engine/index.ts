@@ -7,3 +7,4 @@ export * from './errors';
 export * from './faces';
 export * from './moves';
 export * from './state';
+export * from './validation';

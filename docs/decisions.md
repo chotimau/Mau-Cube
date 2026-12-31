@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phases 1–3)
+# Mau Cube — Technical Decisions (Phases 1–4)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -146,12 +146,51 @@ turn completes immediately. The keyboard mapping is an open decision
 new `--cube-plastic` variable for the dark cubie bodies. There is no separate
 colour table in the 3D code.
 
+## D18. Kociemba coordinates on the existing CubeState (Phase 4)
+
+The solver uses the engine's `CubeState` directly. It adds no second cube
+state representation. Standard Kociemba coordinates are derived from it:
+corner twist (2187), edge flip (2048) and E-slice edge positions (495) for
+phase 1; corner permutation (40320), U/D edge permutation (40320) and E-slice
+permutation (24) for phase 2. Permutations use Lehmer codes.
+
+## D19. Cached tables built lazily (Phase 4)
+
+Move tables and four pruning tables (twist-slice, flip-slice, corner-slice,
+edge-slice) are built on first use and kept in one module-level cache shared by
+all solves, about 5.8 MB in typed arrays. Building takes about 0.6–0.9 s in
+Node.js on the development machine, and longer in a vitest worker. The
+synchronous `getSolverTables()` builds all tables at once. The asynchronous
+`getSolverTablesAsync()` yields between table builds so the first call from the
+interface does not block for the whole setup. Trade-off: memory and one-time
+setup are paid for fast repeated solves. Tables are not written to disk.
+
+## D20. Two-phase search with configurable limits (Phase 4 proposal)
+
+The search is iterative deepening (IDA*) on the phase-1 depth, with an optimal
+phase-2 IDA* for each phase-1 candidate. The search keeps the shortest total
+solution found. Defaults: time limit 1500 ms, phase-1 depth 12, phase-2 depth
+18, at most 8 phase-1 candidates. `deterministic: true` removes the time
+limit so repeated calls give the same result. The asynchronous entry point
+yields about every 8 ms of search work. These defaults and the HTM move-count
+convention are a Phase 4 proposal for the open solver optimisation metric in
+Section 16 and need approval. Kociemba's algorithm is not claimed to return a
+globally shortest solution.
+
+## D21. Solver verification on a clone (Phase 4)
+
+Every successful solution is applied to a clone of the validated cube using
+the engine's own move functions and checked with `isSolved`. A mismatch
+returns `INTERNAL_VERIFICATION_FAILED`. The input state is never changed.
+
 ## Open decisions (from Master Specification Section 16)
 
 None of these are finally decided in Phase 1. Phase 2 proposes values for
 colour HEX values and typography in `docs/phase-2-report.md`; they need
 approval. Phase 3 proposes mouse gestures and keyboard mappings in
-`docs/phase-3-report.md`; they also need approval.
+`docs/phase-3-report.md`; they also need approval. Phase 4 proposes solver
+defaults and the HTM move-count convention in `docs/phase-4-report.md`; they
+also need approval.
 
 - Saved-design limit (10 or 12)
 - Final colour HEX values
