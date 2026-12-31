@@ -1,0 +1,16 @@
+# Provisional packaging configuration. Final Windows and Linux packaging
+# details are an open decision in the Master Specification.
+appId: com.maucube.app
+productName: Mau Cube
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+win:
+  target:
+    - nsis
+linux:
+  target:
+    - AppImage
+  category: Game

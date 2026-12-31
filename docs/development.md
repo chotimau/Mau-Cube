@@ -1,0 +1,109 @@
+# Mau Cube — Development Guide
+
+## Requirements
+
+| Tool | Version | Notes |
+|---|---|---|
+| Node.js | 22.13 or newer (24 LTS recommended) | `node:sqlite` needs 22.13+ without a flag. Developed on 24.21. |
+| npm | 10 or newer | Ships with Node.js. |
+| Git | Any recent version | Version control. |
+| Windows | 10 or 11 | Primary platform. |
+| Linux | Recent distribution | Secondary platform. Optional. |
+
+No C++ build tools are needed. The project has no native Node modules.
+
+## Install dependencies
+
+```
+npm install
+```
+
+This installs Electron, React, Vite, TypeScript, Vitest, ESLint, Prettier and
+Three.js. Electron downloads its runtime during install.
+
+## Run the development application
+
+```
+npm run dev
+```
+
+`scripts/dev.mjs` compiles the desktop code with `tsc`, starts the Vite dev
+server on `http://127.0.0.1:5173`, waits for it, then starts Electron with
+`MAU_CUBE_DEV_SERVER_URL` set.
+
+- Frontend changes reload through Vite hot reload.
+- Changes in `src/main`, `src/preload`, `src/database`, `src/services` or
+  `src/shared` need a restart of `npm run dev`.
+
+The window shows the Phase 1 foundation view: application name and version,
+platform, desktop bridge status and local database status.
+
+## Build
+
+```
+npm run build
+```
+
+This runs in order:
+
+1. `typecheck` — `tsc` for desktop code and frontend code.
+2. `build:main` — compiles desktop, preload, shared, database and services to `dist/`.
+3. `build:renderer` — Vite builds the frontend to `dist/renderer/`.
+
+Run the built application without packaging:
+
+```
+npm start
+```
+
+## Package
+
+```
+npm run package:win      # Windows installer (NSIS)
+npm run package:linux    # Linux AppImage (must run on Linux)
+```
+
+Output goes to `release/`. Packaging settings in `electron-builder.yml` are
+provisional; final packaging details are an open decision in the specification.
+No installer has been verified in Phase 1.
+
+## Checks
+
+| Command | Purpose |
+|---|---|
+| `npm run typecheck` | TypeScript checks for desktop and frontend code |
+| `npm test` | Vitest unit tests |
+| `npm run lint` | ESLint |
+| `npm run format:check` | Prettier check |
+| `npm run format` | Format files with Prettier |
+
+## Tests
+
+Tests live in `tests/` and run with Vitest on Node.js.
+
+- `tests/database.test.ts` — connection, transactions, file creation, migrations,
+  failure rollback, `DatabaseManager`.
+- `tests/system-service.test.ts` — services used by IPC handlers, channel names.
+
+## Configuration files
+
+| File | Purpose |
+|---|---|
+| `tsconfig.json` | Strict base options shared by both configs |
+| `tsconfig.node.json` | Desktop code; emits CommonJS to `dist/` |
+| `tsconfig.web.json` | Frontend code; type-check only, Vite does the build |
+| `vite.config.mts` | Frontend root, output directory, dev server, production CSP |
+| `vitest.config.mts` | Test runner |
+| `eslint.config.mjs` | Lint rules (flat config) |
+| `.prettierrc.json` | Formatting rules |
+| `electron-builder.yml` | Packaging (provisional) |
+
+## Source code rules
+
+- Desktop-only code (anything using `electron`, `node:*`, database) stays in
+  `src/main`, `src/preload`, `src/database` and `src/services`.
+- `src/shared` must stay environment-neutral.
+- The frontend gets capabilities only through `window.mauCube` (preload) and
+  typed IPC channels.
+- Do not commit `node_modules`, `dist`, `release`, log files, `.env` files or
+  database files. They are in `.gitignore`.

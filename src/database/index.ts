@@ -1,0 +1,5 @@
+export { DatabaseConnection } from './connection';
+export { DatabaseError, toDatabaseError, type DatabaseErrorCode } from './errors';
+export { DatabaseManager } from './manager';
+export { getSchemaVersion, MIGRATIONS, runMigrations, type Migration } from './migrations';
+export { DATABASE_FILE_NAME, resolveDatabasePath } from './paths';
