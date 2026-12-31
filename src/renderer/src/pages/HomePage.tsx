@@ -11,7 +11,7 @@ export function HomePage() {
         <h1 className="home-hero__title">Pick up a cube.</h1>
         <p className="home-hero__lead">
           Build your own colour layout, take on a curated puzzle, or let chance set the scramble.
-          All three sections will share the same interactive cube in later phases.
+          All three sections share the same interactive cube.
         </p>
       </header>
 
@@ -55,7 +55,8 @@ export function HomePage() {
       </section>
 
       <p className="home-note">
-        Phase 2 interface preview. Cube interaction, solving and saved items arrive in later phases.
+        The interactive cube is available on each section page. Solving arrives in Phase 4; design,
+        puzzle and scramble tools arrive in Phases 5 and 6.
       </p>
     </div>
   );

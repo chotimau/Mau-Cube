@@ -35,18 +35,3 @@ export function ComingSoonPanel({
     </section>
   );
 }
-
-interface ShowcaseProps {
-  children: ReactNode;
-  caption: string;
-}
-
-/** Framed decorative visual beside a section intro. */
-export function Showcase({ children, caption }: ShowcaseProps) {
-  return (
-    <figure className="showcase">
-      <div className="showcase__stage">{children}</div>
-      <figcaption className="showcase__caption">{caption}</figcaption>
-    </figure>
-  );
-}

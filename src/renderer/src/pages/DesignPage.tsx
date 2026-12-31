@@ -1,7 +1,7 @@
-import { ComingSoonPanel, Showcase } from '../components/layout/ComingSoonPanel';
+import { ComingSoonPanel } from '../components/layout/ComingSoonPanel';
+import { CubePanel } from '../components/cube/CubePanel';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
-import { CubeNet } from '../components/visuals/CubeVisuals';
 import { getRoute, hashForRoute } from '../navigation/routes';
 
 const DESIGN_ITEMS = [
@@ -11,7 +11,7 @@ const DESIGN_ITEMS = [
   'Named saved designs and automatic work-in-progress (needs local accounts).',
 ];
 
-/** Own Design section intro. The design tools are built in Phase 5. */
+/** Own Design section intro with the shared interactive cube. Tools arrive in Phase 5. */
 export function DesignPage() {
   return (
     <div className="page-stack">
@@ -25,7 +25,7 @@ export function DesignPage() {
         <ComingSoonPanel
           badge="Planned for Phase 5"
           title="Design tools arrive in Phase 5"
-          description="This page is the entrance to Own Design. The sticker editor, validation and saving are not part of the current build."
+          description="This page is the entrance to Own Design. The sticker editor, validation and saving are not part of the current build. The cube stage is available now for view rotation and face turns."
           items={DESIGN_ITEMS}
           actions={
             <Button href={hashForRoute('home')} icon="home">
@@ -33,9 +33,7 @@ export function DesignPage() {
             </Button>
           }
         />
-        <Showcase caption="Example of the unfolded six-face net">
-          <CubeNet large />
-        </Showcase>
+        <CubePanel caption="Shared cube stage. Design tools arrive in Phase 5." />
       </div>
     </div>
   );

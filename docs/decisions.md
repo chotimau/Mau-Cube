@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phases 1–2)
+# Mau Cube — Technical Decisions (Phases 1–3)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -95,11 +95,63 @@ render the real React shell, click navigation links and check active states and
 the Admin dialog. No runtime dependency was added. Screenshots and window
 resize checks were done manually against the built Electron app.
 
+## D13. Cubie representation with Kociemba conventions (Phase 3)
+
+`CubeState` keeps corner and edge permutations and orientations (`cp`, `co`,
+`ep`, `eo`) using the Kociemba piece orders (URF…DRB, UR…BR). Centres are fixed.
+Facelets are derived with `toFacelets`; serialisation is the 54-character
+facelet string in U, R, F, D, L, B order. This gives the Phase 4 solver and the
+Phase 5 design validation a direct, standard input format.
+
+All engine functions are pure and return new states. The engine has no Three.js
+or React imports.
+
+## D14. Axis-aligned 3D cube with an orbiting camera (Phase 3)
+
+The cube stays in its mathematical orientation (+X = R, +Y = U, +Z = F) and
+the camera orbits around it. Cube coordinates therefore equal world
+coordinates for raycasting and drag math. The model is rebuilt from state:
+26 dark plastic cubies and 54 rounded stickers, with sticker colour from
+`toFacelets(state)`. During a turn, the nine cubies of the layer sit in a pivot
+group and rotate; when the animation ends the move is committed to the engine
+and colours update from the new state.
+
+## D15. Mouse gestures (Phase 3 proposal)
+
+- Left-drag on a sticker turns that face (one move per drag, 8 px threshold).
+- Left-drag on the background or right-drag anywhere rotates the view.
+- Pitch is clamped; Reset view returns to the default angle; Reset cube restores
+  the solved cube.
+
+Accidental face turns are avoided by the separate background/right-drag gesture,
+the drag threshold, and rejecting face drags while a turn is animating. The
+mouse gesture convention is an open decision (Section 16); these values need
+approval.
+
+## D16. Keyboard mapping and turn scheduler (Phase 3 proposal)
+
+When the cube stage has focus: U D L R F B turn clockwise; Shift + key turns
+counterclockwise; pressing the same key twice gives a double turn. Ctrl, Alt,
+Meta and key repeat are ignored. Editable targets are ignored, and the listener
+only exists on the cube stage, so keys for other interface elements never
+turn the cube. Keyboard moves queue in order; pointer moves are rejected while
+a turn is active. The engine state changes only in `TurnScheduler.completeTurn()`,
+which the scene calls when the animation finishes. With reduced motion the
+turn completes immediately. The keyboard mapping is an open decision
+(Section 16) and needs approval.
+
+## D17. Cube colours come from CSS tokens (Phase 3)
+
+`readCubePalette()` reads the six `--cube-*` variables from `tokens.css` and the
+new `--cube-plastic` variable for the dark cubie bodies. There is no separate
+colour table in the 3D code.
+
 ## Open decisions (from Master Specification Section 16)
 
 None of these are finally decided in Phase 1. Phase 2 proposes values for
 colour HEX values and typography in `docs/phase-2-report.md`; they need
-approval.
+approval. Phase 3 proposes mouse gestures and keyboard mappings in
+`docs/phase-3-report.md`; they also need approval.
 
 - Saved-design limit (10 or 12)
 - Final colour HEX values

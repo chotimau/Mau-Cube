@@ -55,7 +55,7 @@ describe('home screen', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Own Design' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Puzzles' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Random Scramble' })).toBeTruthy();
-    expect(screen.getByText(/Cube interaction, solving and saved items/)).toBeTruthy();
+    expect(screen.getByText(/interactive cube is available on each section page/)).toBeTruthy();
 
     await screen.findByText('v0.1.0 · Local storage ready');
   });
@@ -167,6 +167,28 @@ describe('admin navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(dialog?.hasAttribute('open')).toBe(false));
     expect(screen.queryByText('Planned for the Admin section')).toBeNull();
+  });
+});
+
+describe('interactive cube stage', () => {
+  it('shows the cube panel with controls on each section page', async () => {
+    render(<App />);
+    setHash('#/design');
+    await waitFor(() => expect(headingText()).toBe('Create a cube from your own colours'));
+
+    const stage = screen.getByRole('region', { name: 'Interactive cube stage' });
+    expect(within(stage).getByRole('group', { name: '3D cube' })).toBeTruthy();
+    expect(within(stage).getByRole('button', { name: 'Reset view' })).toBeTruthy();
+    expect(within(stage).getByRole('button', { name: 'Reset cube' })).toBeTruthy();
+    expect(within(stage).getByText(/Drag a face to turn it/)).toBeTruthy();
+    // jsdom has no WebGL, so the panel shows a clear fallback and disables controls.
+    await within(stage).findByText(/The 3D cube could not start/);
+    expect(
+      (within(stage).getByRole('button', { name: 'Reset view' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(
+      (within(stage).getByRole('button', { name: 'Reset cube' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 });
 

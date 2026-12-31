@@ -37,7 +37,10 @@ server on `http://127.0.0.1:5173`, waits for it, then starts Electron with
 
 The window opens on the Home screen with the persistent sidebar. The sidebar
 footer shows the application version and local storage status. Section pages
-that belong to later phases show an introduction panel.
+contain the interactive 3D cube stage. Turn faces with a mouse drag or the
+U D L R F B keys (Shift for inverse); rotate the view by dragging the
+background or right-dragging. Section tools for later phases show an
+introduction panel.
 
 ## Build
 
@@ -88,7 +91,14 @@ environment; UI tests use jsdom through a file-level pragma.
 - `tests/system-service.test.ts` — services used by IPC handlers, channel names.
 - `tests/navigation.test.ts` — routes, hash helpers and access metadata.
 - `tests/ui.test.tsx` — React shell rendering, sidebar navigation, active
-  states, Admin gate and dialog, unknown routes.
+  states, Admin gate and dialog, unknown routes, cube stage fallback.
+- `tests/cube-engine.test.ts` — moves, inverse/double turns, sequences, known
+  cube identities (superflip, move orders), clone/compare, serialisation. Move
+  results are checked against an independent 3D sticker-rotation reference.
+- `tests/cube3d.test.ts` — 26-cubie / 54-sticker model descriptors, sticker
+  colours versus engine state, layer turns, Three.js `CubeModel` object graph.
+- `tests/cube-interaction.test.ts` — view rotation, drag-to-move, keyboard
+  mapping and the turn scheduler (queueing, busy rejection, reset).
 
 ## Configuration files
 

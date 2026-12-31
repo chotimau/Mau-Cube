@@ -66,12 +66,13 @@ mau-cube/
 │   │       ├── styles/       tokens, base, shell, components, pages (CSS)
 │   │       ├── navigation/   Route data, hash helpers, access metadata
 │   │       ├── hooks/        useHashRoute, useAppStatus
-│   │       ├── components/   layout/, ui/, visuals/, brand/, icons/
+│   │       ├── cube3d/       Three.js cube scene, model, input and scheduler
+│   │       ├── components/   layout/, ui/, visuals/, brand/, icons/, cube/
 │   │       └── pages/        Home, Design, Puzzles, Scramble, Admin, NotFound
 │   ├── shared/               Types and contracts used by both sides
 │   ├── services/             Application services (main process)
 │   ├── database/             SQLite connection, migrations, data access
-│   ├── engine/               Cube engine (Phase 3)
+│   ├── engine/               Pure cube engine (faces, cubies, moves, state)
 │   ├── solver/               Kociemba solver integration (Phase 4)
 │   ├── features/             Feature modules (Phases 5–7)
 │   └── utils/                Shared utility functions
@@ -82,8 +83,9 @@ mau-cube/
 └── tsconfig.*.json           TypeScript configuration
 ```
 
-`src/engine`, `src/solver`, `src/features` and `src/utils` contain only a short
-README in Phase 1. Their code arrives in later phases.
+`src/solver`, `src/features` and `src/utils` contain only a short README.
+Their code arrives in later phases. `src/engine` now holds the Phase 3 cube
+engine; `src/engine/README.md` describes its API and conventions.
 
 ## 3. Frontend build
 
@@ -115,11 +117,38 @@ README in Phase 1. Their code arrives in later phases.
   and shows them in the sidebar footer. If the bridge is missing, the status
   shows as unavailable.
 
-## 4. Database
+## 4. Cube engine and 3D view (Phase 3)
+
+- `src/engine/` is a pure TypeScript cube engine with no Three.js or React
+  imports. `CubeState` stores corner and edge permutations and orientations
+  (`cp`, `co`, `ep`, `eo`). Centres are fixed. Facelets are derived from the
+  cubie state with `toFacelets`; serialisation is a 54-character facelet string
+  in U, R, F, D, L, B order.
+- `src/renderer/src/cube3d/` turns the engine state into a Three.js scene.
+  `model.ts` builds 26 cubie descriptors and 54 stickers from the state;
+  `CubeModel.ts` creates the Three.js meshes; `CubeScene.ts` owns the renderer,
+  camera, lighting, raycasting, pointer input and turn animation.
+- `TurnScheduler` keeps turn order safe. Keyboard moves queue; pointer turns are
+  rejected while a turn is active. The mathematical state changes only when the
+  animation completes (`completeTurn`), then the model colours update from the
+  new state.
+- View rotation is a separate `ViewRotation` object that moves the camera on a
+  sphere around the cube. The cube stays axis-aligned, so its local coordinates
+  equal world coordinates for face picking. View rotation never changes the
+  cube state.
+- Cube colours are read from the Phase 2 CSS tokens with `readCubePalette()`.
+  `tokens.css` remains the single colour source, plus `--cube-plastic` for the
+  dark cubie bodies.
+- `components/cube/CubePanel.tsx` wraps the scene in React, shows the last move
+  and solved state, and offers Reset view and Reset cube. The cube stage is on
+  the Own Design, Puzzles and Random Scramble pages. When WebGL is missing, the
+  panel shows a fallback message and disables its controls.
+
+## 5. Database
 
 See [database.md](./database.md). Only the desktop process opens SQLite.
 The frontend never receives the connection object.
 
-## 5. Decisions and rationale
+## 6. Decisions and rationale
 
 See [decisions.md](./decisions.md).

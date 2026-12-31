@@ -3,9 +3,10 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 2 — Visual Interface and Navigation. The application has a
-working desktop shell, persistent sidebar navigation and the Home screen. Cube
-interaction, solving, accounts and saved items are built in later phases.
+**Status:** Phase 3 — Cube Engine and 3D Interactions. The application has a
+working desktop shell, persistent sidebar navigation, a pure TypeScript cube
+engine and an interactive 3D cube on the section pages. Solving, accounts and
+saved items are built in later phases.
 
 ## Technology
 
@@ -28,8 +29,10 @@ npm run dev
 ```
 
 The development command opens the Mau Cube desktop window with the Home screen
-and sidebar navigation. The sidebar footer shows the version and local storage
-status.
+and sidebar navigation. The section pages contain the interactive 3D cube:
+drag a face to turn it, drag the background or right-drag to rotate the view,
+and use the U D L R F B keys (with Shift for inverse turns). The sidebar footer
+shows the version and local storage status.
 
 Build the application:
 
@@ -57,6 +60,8 @@ npm run lint
 - [docs/decisions.md](docs/decisions.md) — technical decisions and open items
 - [docs/phase-2-report.md](docs/phase-2-report.md) — Phase 2 completion report,
   colour palette, typography and screenshots
+- [docs/phase-3-report.md](docs/phase-3-report.md) — Phase 3 completion report,
+  cube engine, 3D cube, controls, tests and screenshots
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 
@@ -70,7 +75,7 @@ src/
   shared/      Types and IPC contracts shared by both sides
   services/    Application services (main process)
   database/    SQLite connection, migrations, repositories
-  engine/      Cube engine (Phase 3)
+  engine/      Pure cube engine: faces, cubies, moves, state utilities
   solver/      Kociemba solver integration (Phase 4)
   features/    Feature modules (Phases 5–7)
   utils/       Shared utilities

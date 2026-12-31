@@ -1,18 +1,18 @@
-import { ComingSoonPanel, Showcase } from '../components/layout/ComingSoonPanel';
+import { ComingSoonPanel } from '../components/layout/ComingSoonPanel';
+import { CubePanel } from '../components/cube/CubePanel';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
-import { CubeFaceArt } from '../components/visuals/CubeVisuals';
 import { getRoute, hashForRoute } from '../navigation/routes';
 
 const SCRAMBLE_ITEMS = [
   'A new random scramble whenever you ask for one.',
   'No difficulty category: easy and hard mixes both appear.',
-  'Manual solving, or automatic solving once the cube engine is ready.',
+  'Manual solving, or automatic solving once the solver is ready.',
   'Reset to the original scramble at any time.',
   'Optional saving with a custom name (needs local accounts).',
 ];
 
-/** Random Scramble section intro. Generation is built in Phase 6. */
+/** Random Scramble section intro with the shared interactive cube. Generation arrives in Phase 6. */
 export function ScramblePage() {
   return (
     <div className="page-stack">
@@ -26,7 +26,7 @@ export function ScramblePage() {
         <ComingSoonPanel
           badge="Planned for Phase 6"
           title="Scramble generation arrives in Phase 6"
-          description="This page is the entrance to Random Scramble. Generating, resetting and saving scrambles are not part of the current build."
+          description="This page is the entrance to Random Scramble. Generating, resetting and saving scrambles are not part of the current build. The cube stage is available now for view rotation and face turns."
           items={SCRAMBLE_ITEMS}
           actions={
             <>
@@ -39,9 +39,7 @@ export function ScramblePage() {
             </>
           }
         />
-        <Showcase caption="Sample preview of one scrambled face">
-          <CubeFaceArt variant="scramble" size="lg" />
-        </Showcase>
+        <CubePanel caption="Shared cube stage. Scramble generation arrives in Phase 6." />
       </div>
     </div>
   );

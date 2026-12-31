@@ -12,6 +12,7 @@ interface ButtonProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
   icon?: IconName;
   type?: 'button' | 'submit';
+  disabled?: boolean;
 }
 
 /** Shared button style. Renders an anchor when `href` is given, otherwise a button. */
@@ -22,6 +23,7 @@ export function Button({
   onClick,
   icon,
   type = 'button',
+  disabled = false,
 }: ButtonProps) {
   const className = `btn btn--${variant}`;
 
@@ -35,7 +37,7 @@ export function Button({
   }
 
   return (
-    <button className={className} type={type} onClick={onClick}>
+    <button className={className} type={type} onClick={onClick} disabled={disabled}>
       {icon && <Icon name={icon} size={16} />}
       <span>{children}</span>
     </button>
