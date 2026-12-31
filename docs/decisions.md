@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phase 1)
+# Mau Cube — Technical Decisions (Phases 1–2)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -63,9 +63,43 @@ The frontend shows the database as not available.
 `electron-builder.yml` has a basic Windows NSIS and Linux AppImage target.
 It is a starting point only. It has not been tested in Phase 1.
 
+## D9. Hash routing without a router library (Phase 2)
+
+Routes are a small typed table in `src/renderer/src/navigation/routes.ts`.
+The app reads `window.location.hash` through `useHashRoute` and links use
+normal anchors. This works in the Vite dev server and when Electron loads
+`index.html` from disk. It adds no runtime dependency.
+
+## D10. Design tokens in CSS variables (Phase 2)
+
+All colours, fonts, spacing and radius values live in
+`src/renderer/src/styles/tokens.css`. The graphite surfaces, muted cube colours,
+Bahnschrift/Segoe UI/Cascadia Mono font stacks and their HEX values are a
+**Phase 2 proposal**. Final HEX values and typography are still open decisions
+(Section 16); see `docs/phase-2-report.md`.
+
+## D11. Admin entry visible as Restricted until Phase 7 (Phase 2)
+
+The Admin route has `access: 'administrator'` and sits in its own sidebar group
+with a lock and a Restricted badge. Because no accounts exist, the route shows
+an access gate page and no admin tools. The session access is fixed to `guest`
+in `navigation/accountAccess.ts`; there is no client-side switch to change it.
+
+The interface access check is not security. Phase 7 must supply the real
+access level from the desktop process and enforce permissions there.
+
+## D12. jsdom and React Testing Library for UI tests (Phase 2)
+
+`jsdom` and `@testing-library/react` are dev dependencies. They let Vitest
+render the real React shell, click navigation links and check active states and
+the Admin dialog. No runtime dependency was added. Screenshots and window
+resize checks were done manually against the built Electron app.
+
 ## Open decisions (from Master Specification Section 16)
 
-None of these are decided in Phase 1:
+None of these are finally decided in Phase 1. Phase 2 proposes values for
+colour HEX values and typography in `docs/phase-2-report.md`; they need
+approval.
 
 - Saved-design limit (10 or 12)
 - Final colour HEX values

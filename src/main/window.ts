@@ -18,7 +18,7 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     minHeight: 600,
     show: false,
     title: 'Mau Cube',
-    backgroundColor: '#1c1d20',
+    backgroundColor: '#15171a',
     webPreferences: {
       preload: options.preloadPath,
       contextIsolation: true,

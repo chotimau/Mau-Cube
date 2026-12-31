@@ -61,9 +61,13 @@ mau-cube/
 │   │   ├── index.html
 │   │   └── src/
 │   │       ├── main.tsx      React entry point
-│   │       ├── App.tsx       Phase 1 foundation view
-│   │       ├── app.css       Minimal Phase 1 styling
-│   │       └── components/   Shared UI components (Phase 2+)
+│   │       ├── App.tsx       App shell and route switch
+│   │       ├── app.css       Imports the theme stylesheets
+│   │       ├── styles/       tokens, base, shell, components, pages (CSS)
+│   │       ├── navigation/   Route data, hash helpers, access metadata
+│   │       ├── hooks/        useHashRoute, useAppStatus
+│   │       ├── components/   layout/, ui/, visuals/, brand/, icons/
+│   │       └── pages/        Home, Design, Puzzles, Scramble, Admin, NotFound
 │   ├── shared/               Types and contracts used by both sides
 │   ├── services/             Application services (main process)
 │   ├── database/             SQLite connection, migrations, data access
@@ -78,9 +82,8 @@ mau-cube/
 └── tsconfig.*.json           TypeScript configuration
 ```
 
-`src/engine`, `src/solver`, `src/features`, `src/utils` and
-`src/renderer/src/components` contain only a short README in Phase 1. Their
-code arrives in later phases.
+`src/engine`, `src/solver`, `src/features` and `src/utils` contain only a short
+README in Phase 1. Their code arrives in later phases.
 
 ## 3. Frontend build
 
@@ -89,8 +92,28 @@ code arrives in later phases.
 - In development, Vite serves the frontend at `http://127.0.0.1:5173`.
   Electron loads that URL when `MAU_CUBE_DEV_SERVER_URL` is set and the app is
   not packaged.
-- Three.js is installed as a dependency but is not used in Phase 1. It is
-  reserved for the cube visualisation in Phase 3.
+- Three.js is installed as a dependency but is not used yet. It is reserved
+  for the cube visualisation in Phase 3.
+
+### Interface and navigation (Phase 2)
+
+- Routing uses the URL hash (`#/`, `#/design`, `#/puzzles`, `#/scramble`,
+  `#/admin`). Route data lives in `src/renderer/src/navigation/routes.ts`.
+  Links are normal anchors, so they work from the dev server and from the
+  packaged file URL. No router library is used.
+- `AppShell` holds the persistent `Sidebar` and a scrolling `<main>`. The
+  sidebar uses a compact icon rail at viewports up to 900 px wide.
+- Styles are split into `src/renderer/src/styles/`: `tokens.css` holds every
+  colour, font, spacing and radius value; the other files use the variables.
+- Each route has an `access` value (`everyone` or `administrator`). The Admin
+  route is `administrator` and is shown with a Restricted badge and an access
+  gate. The session access level is fixed to `guest` in
+  `navigation/accountAccess.ts`. This is interface metadata only: Phase 7 must
+  supply the real access level from the desktop process and enforce permissions
+  there.
+- `useAppStatus` reads app info and database status through the Phase 1 bridge
+  and shows them in the sidebar footer. If the bridge is missing, the status
+  shows as unavailable.
 
 ## 4. Database
 

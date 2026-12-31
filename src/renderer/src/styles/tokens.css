@@ -1,0 +1,88 @@
+/*
+ * Mau Cube design tokens — Phase 2 proposal.
+ * All colours, type and spacing are defined here so they can be adjusted centrally.
+ * Colour HEX values and typography are open decisions in the Master Specification
+ * (Section 16) and are listed in docs/phase-2-report.md for approval.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces — graphite and charcoal, never pitch black */
+  --color-bg: #15171a;
+  --color-bg-sidebar: #1a1d21;
+  --color-surface: #1f2328;
+  --color-surface-raised: #242930;
+  --color-surface-hover: #292f37;
+  --color-surface-active: #2d343d;
+  --color-border: #323840;
+  --color-border-strong: #454d58;
+
+  /* Text */
+  --color-text: #eceef1;
+  --color-text-secondary: #a8afb9;
+  --color-text-muted: #7e8792;
+
+  /* Interaction */
+  --color-action: #c9aa4a;
+  --color-action-hover: #d8b957;
+  --color-action-text: #17181a;
+  --color-focus: #7fb0e0;
+  --color-danger: #d77a72;
+
+  /* Cube colours — slightly muted versions of the six classic colours */
+  --cube-white: #d7dbe0;
+  --cube-yellow: #d6b54c;
+  --cube-red: #c25a52;
+  --cube-orange: #d18246;
+  --cube-blue: #4a82bd;
+  --cube-green: #55a071;
+  --cube-empty: #252a30;
+
+  /* Typography */
+  --font-ui:
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  --font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --sidebar-width-compact: 72px;
+  --content-max-width: 1080px;
+
+  /* Motion — kept short and quiet */
+  --transition-fast: 120ms ease;
+  --transition-base: 160ms ease;
+
+  /* Depth */
+  --shadow-panel: 0 12px 32px -24px rgba(0, 0, 0, 0.85);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

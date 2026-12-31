@@ -1,62 +1,7 @@
-/* Minimal Phase 1 styling. The visual identity is defined in Phase 2. */
+/* Entry stylesheet: design tokens first, then base, shell and components. */
 
-:root {
-  color-scheme: dark;
-  font-family: system-ui, 'Segoe UI', sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  background-color: #1c1d20;
-  color: #e6e7ea;
-}
-
-.foundation {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 64px 24px;
-}
-
-.foundation h1 {
-  margin: 0 0 8px;
-  font-size: 2rem;
-  font-weight: 600;
-}
-
-.foundation > p {
-  margin: 0 0 32px;
-  color: #a4a7af;
-}
-
-.status-list {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 20px 24px;
-  border: 1px solid #32353b;
-  border-radius: 8px;
-  background-color: #24262a;
-}
-
-.status-list dt {
-  color: #a4a7af;
-}
-
-.status-list dd {
-  margin: 0;
-}
-
-.error {
-  color: #e28b8b;
-}
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/shell.css';
+@import './styles/components.css';
+@import './styles/pages.css';

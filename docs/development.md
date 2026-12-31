@@ -35,8 +35,9 @@ server on `http://127.0.0.1:5173`, waits for it, then starts Electron with
 - Changes in `src/main`, `src/preload`, `src/database`, `src/services` or
   `src/shared` need a restart of `npm run dev`.
 
-The window shows the Phase 1 foundation view: application name and version,
-platform, desktop bridge status and local database status.
+The window opens on the Home screen with the persistent sidebar. The sidebar
+footer shows the application version and local storage status. Section pages
+that belong to later phases show an introduction panel.
 
 ## Build
 
@@ -79,11 +80,15 @@ No installer has been verified in Phase 1.
 
 ## Tests
 
-Tests live in `tests/` and run with Vitest on Node.js.
+Tests live in `tests/` and run with Vitest. Most tests use the Node
+environment; UI tests use jsdom through a file-level pragma.
 
 - `tests/database.test.ts` — connection, transactions, file creation, migrations,
   failure rollback, `DatabaseManager`.
 - `tests/system-service.test.ts` — services used by IPC handlers, channel names.
+- `tests/navigation.test.ts` — routes, hash helpers and access metadata.
+- `tests/ui.test.tsx` — React shell rendering, sidebar navigation, active
+  states, Admin gate and dialog, unknown routes.
 
 ## Configuration files
 

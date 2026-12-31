@@ -1,0 +1,341 @@
+/* Reusable interface components and decorative cube artwork. */
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.btn--primary {
+  background-color: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+}
+
+.btn--secondary {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.btn--ghost {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+.btn--ghost:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+/* ---------- Panels and badges ---------- */
+
+.panel {
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.panel__title {
+  margin-top: 14px;
+  font-size: 21px;
+}
+
+.panel__text {
+  max-width: 58ch;
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge--restricted {
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.planned-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.planned-list li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.planned-list li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background-color: var(--cube-blue);
+}
+
+/* ---------- Dialog ---------- */
+
+.dialog {
+  width: min(540px, calc(100vw - 48px));
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-dialog);
+}
+
+.dialog::backdrop {
+  background-color: rgba(8, 9, 11, 0.62);
+}
+
+.dialog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog__title {
+  font-size: 20px;
+}
+
+.dialog__close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.dialog__close:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ---------- Cube artwork ---------- */
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.sticker-grid--sm {
+  gap: 2px;
+}
+
+.sticker {
+  border-radius: 16%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.sticker-grid--sm .sticker {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.sticker--white {
+  background-color: var(--cube-white);
+}
+
+.sticker--yellow {
+  background-color: var(--cube-yellow);
+}
+
+.sticker--red {
+  background-color: var(--cube-red);
+}
+
+.sticker--orange {
+  background-color: var(--cube-orange);
+}
+
+.sticker--blue {
+  background-color: var(--cube-blue);
+}
+
+.sticker--green {
+  background-color: var(--cube-green);
+}
+
+.sticker--empty {
+  background-color: transparent;
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.cube-net {
+  display: grid;
+  grid-template-areas:
+    '. up . .'
+    'left front right back'
+    '. down . .';
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+  width: 100%;
+  max-width: 196px;
+}
+
+.cube-net--large {
+  max-width: 268px;
+  gap: 5px;
+}
+
+.cube-net__face {
+  min-width: 0;
+}
+
+.cube-net__face--up {
+  grid-area: up;
+}
+
+.cube-net__face--left {
+  grid-area: left;
+}
+
+.cube-net__face--front {
+  grid-area: front;
+}
+
+.cube-net__face--right {
+  grid-area: right;
+}
+
+.cube-net__face--back {
+  grid-area: back;
+}
+
+.cube-net__face--down {
+  grid-area: down;
+}
+
+.face-art {
+  position: relative;
+  width: 108px;
+  max-width: 100%;
+}
+
+.face-art--lg {
+  width: 156px;
+}
+
+.face-art .sticker-grid {
+  gap: 4px;
+}
+
+.face-art__badge {
+  position: absolute;
+  right: -11px;
+  bottom: -11px;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background-color: var(--color-surface-raised);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.face-art__badge--scramble {
+  color: var(--cube-yellow);
+}
+
+.face-art__badge--puzzle {
+  color: var(--cube-blue);
+}

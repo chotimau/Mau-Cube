@@ -3,8 +3,9 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 1 — Foundation and Architecture. The application is a working
-desktop shell. It does not have cube, solver or account features yet.
+**Status:** Phase 2 — Visual Interface and Navigation. The application has a
+working desktop shell, persistent sidebar navigation and the Home screen. Cube
+interaction, solving, accounts and saved items are built in later phases.
 
 ## Technology
 
@@ -26,8 +27,9 @@ npm install
 npm run dev
 ```
 
-The development command opens a desktop window that shows application
-information and the local database status.
+The development command opens the Mau Cube desktop window with the Home screen
+and sidebar navigation. The sidebar footer shows the version and local storage
+status.
 
 Build the application:
 
@@ -53,6 +55,8 @@ npm run lint
 - [docs/development.md](docs/development.md) — installation, scripts, build,
   tests
 - [docs/decisions.md](docs/decisions.md) — technical decisions and open items
+- [docs/phase-2-report.md](docs/phase-2-report.md) — Phase 2 completion report,
+  colour palette, typography and screenshots
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 

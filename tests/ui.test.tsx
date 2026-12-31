@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { App } from '../src/renderer/src/App';
+import type { MauCubeApi } from '../src/shared/api';
+
+const bridge: MauCubeApi = {
+  getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
+  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 0 }),
+};
+
+function setHash(hash: string): void {
+  act(() => {
+    window.location.hash = hash;
+  });
+  fireEvent(window, new HashChangeEvent('hashchange'));
+}
+
+function mainNav(): HTMLElement {
+  return screen.getByRole('navigation', { name: 'Main navigation' });
+}
+
+function headingText(): string {
+  return screen.getByRole('heading', { level: 1 }).textContent ?? '';
+}
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/');
+  Object.defineProperty(window, 'mauCube', {
+    value: bridge,
+    configurable: true,
+    writable: true,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  delete (window as { mauCube?: MauCubeApi }).mauCube;
+});
+
+describe('home screen', () => {
+  it('renders the home hero and three balanced section cards', async () => {
+    render(<App />);
+    expect(headingText()).toBe('Pick up a cube.');
+
+    const sections = screen.getByRole('region', { name: 'Primary sections' });
+    const cards = within(sections).getAllByRole('link');
+    expect(cards).toHaveLength(3);
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+      '#/design',
+      '#/puzzles',
+      '#/scramble',
+    ]);
+    expect(screen.getByRole('heading', { level: 2, name: 'Own Design' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Puzzles' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Random Scramble' })).toBeTruthy();
+    expect(screen.getByText(/Cube interaction, solving and saved items/)).toBeTruthy();
+
+    await screen.findByText('v0.1.0 · Local storage ready');
+  });
+
+  it('shows the desktop status as unavailable without the bridge', async () => {
+    delete (window as { mauCube?: MauCubeApi }).mauCube;
+    render(<App />);
+    await screen.findByText('Desktop status unavailable');
+  });
+});
+
+describe('sidebar navigation', () => {
+  it('shows Home as the active route on first load', () => {
+    render(<App />);
+    const home = within(mainNav()).getByRole('link', { name: 'Home' });
+    expect(home.getAttribute('aria-current')).toBe('page');
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Own Design' }).getAttribute('aria-current'),
+    ).toBeNull();
+  });
+
+  it('navigates through every primary section and keeps the sidebar', async () => {
+    render(<App />);
+    const nav = mainNav();
+
+    fireEvent.click(within(nav).getByRole('link', { name: 'Own Design' }));
+    await waitFor(() => expect(headingText()).toBe('Create a cube from your own colours'));
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Own Design' }).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Home' }).getAttribute('aria-current'),
+    ).toBeNull();
+    expect(screen.getByText('Planned for Phase 5')).toBeTruthy();
+
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Puzzles' }));
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Puzzles' }).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(screen.getByText('Planned for Phase 6')).toBeTruthy();
+
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Random Scramble' }));
+    await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Random Scramble' }).getAttribute('aria-current'),
+    ).toBe('page');
+
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Home' }));
+    await waitFor(() => expect(headingText()).toBe('Pick up a cube.'));
+    expect(within(mainNav()).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+  });
+
+  it('navigates from a home section card', async () => {
+    render(<App />);
+    const sections = screen.getByRole('region', { name: 'Primary sections' });
+    fireEvent.click(within(sections).getByRole('link', { name: /Puzzles/ }));
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+  });
+
+  it('offers real links between section pages', async () => {
+    render(<App />);
+    setHash('#/puzzles');
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+
+    fireEvent.click(screen.getByRole('link', { name: 'View Random Scramble' }));
+    await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
+
+    fireEvent.click(screen.getByRole('link', { name: 'View Puzzles' }));
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+
+    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
+    await waitFor(() => expect(headingText()).toBe('Pick up a cube.'));
+  });
+});
+
+describe('admin navigation', () => {
+  it('marks Admin as restricted and shows the access gate', async () => {
+    render(<App />);
+    const adminLink = within(mainNav()).getByRole('link', { name: /Admin/ });
+    expect(adminLink.getAttribute('aria-label')).toBe('Admin — administrator only');
+    expect(adminLink.getAttribute('href')).toBe('#/admin');
+
+    fireEvent.click(adminLink);
+    await waitFor(() => expect(headingText()).toBe('Administrator access'));
+    expect(screen.getByText('This area needs an administrator account')).toBeTruthy();
+    expect(
+      within(mainNav()).getByRole('link', { name: /Admin/ }).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(screen.queryByRole('button', { name: /Delete|Disable|Save/ })).toBeNull();
+  });
+
+  it('opens and closes the Admin information dialog', async () => {
+    render(<App />);
+    setHash('#/admin');
+    await waitFor(() => expect(headingText()).toBe('Administrator access'));
+
+    const dialog = document.querySelector('dialog');
+    expect(dialog).toBeTruthy();
+    expect(dialog?.hasAttribute('open')).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'What belongs in Admin?' }));
+    await waitFor(() => expect(dialog?.hasAttribute('open')).toBe(true));
+    expect(screen.getByText('Planned for the Admin section')).toBeTruthy();
+    expect(screen.getByText(/Disable, reactivate or delete accounts/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(dialog?.hasAttribute('open')).toBe(false));
+    expect(screen.queryByText('Planned for the Admin section')).toBeNull();
+  });
+});
+
+describe('unknown routes', () => {
+  it('shows a not-found page with a working link back to Home', async () => {
+    render(<App />);
+    setHash('#/does-not-exist');
+    await waitFor(() => expect(headingText()).toBe('This page does not exist'));
+    expect(
+      within(mainNav()).getByRole('link', { name: 'Home' }).getAttribute('aria-current'),
+    ).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
+    await waitFor(() => expect(headingText()).toBe('Pick up a cube.'));
+  });
+});
