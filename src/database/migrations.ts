@@ -15,11 +15,39 @@ export interface Migration {
 /**
  * Ordered list of schema migrations.
  *
- * Phase 1 only establishes the migration mechanism. Domain tables (accounts,
- * designs, puzzles, progress, preferences) are added here in later phases when
- * their requirements are finalised. Do not invent schemas ahead of time.
+ * Phase 5 adds saved Own Design configurations and separate unfinished design
+ * progress. Tables for accounts, puzzles, scrambles and preferences are added
+ * in their phases when their requirements are finalised.
  */
-export const MIGRATIONS: readonly Migration[] = [];
+export const MIGRATIONS: readonly Migration[] = [
+  {
+    version: 1,
+    name: 'create_designs',
+    up: (db) => {
+      // Saved designs store only the 54-character facelet string. The cube
+      // state (cp/co/ep/eo) is derived from it with the engine.
+      db.exec(`
+        CREATE TABLE designs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          facelets TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        CREATE TABLE design_progress (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          stickers TEXT NOT NULL,
+          entry_mode TEXT NOT NULL,
+          active_face TEXT NOT NULL,
+          selected_colour TEXT NOT NULL,
+          design_id INTEGER REFERENCES designs(id) ON DELETE SET NULL,
+          name TEXT NOT NULL DEFAULT '',
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+  },
+];
 
 const MIGRATIONS_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS schema_migrations (

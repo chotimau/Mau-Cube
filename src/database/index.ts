@@ -3,3 +3,11 @@ export { DatabaseError, toDatabaseError, type DatabaseErrorCode } from './errors
 export { DatabaseManager } from './manager';
 export { getSchemaVersion, MIGRATIONS, runMigrations, type Migration } from './migrations';
 export { DATABASE_FILE_NAME, resolveDatabasePath } from './paths';
+export {
+  DesignProgressRepository,
+  DesignRepository,
+  DesignRepositoryError,
+  type DesignProgressRecord,
+  type DesignRepositoryErrorCode,
+  type SavedDesignRecord,
+} from './repositories/designRepository';

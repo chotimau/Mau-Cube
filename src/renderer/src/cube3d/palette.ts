@@ -4,6 +4,8 @@ import type { CubeColour } from '../../../engine';
 export interface CubePalette {
   colours: Record<CubeColour, string>;
   plastic: string;
+  /** Fill for an unassigned preview sticker during Own Design. */
+  empty: string;
 }
 
 const COLOUR_VARIABLES: Record<CubeColour, string> = {
@@ -41,5 +43,6 @@ export function readCubePalette(root: HTMLElement | null = null): CubePalette {
       green: read(COLOUR_VARIABLES.green),
     },
     plastic: read('--cube-plastic'),
+    empty: read('--cube-empty'),
   };
 }

@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 
-import { createSolvedCube, type CubeState, type Move, type MoveFace } from '../../../engine';
+import {
+  createSolvedCube,
+  type CubeState,
+  type FaceLetter,
+  type Move,
+  type MoveFace,
+} from '../../../engine';
 import { CubeModel } from './CubeModel';
 import { FACE_NORMALS, resolveFaceTurn, type Vec3 } from './faceTurn';
 import { readCubePalette } from './palette';
@@ -20,6 +26,8 @@ import { ViewRotation } from './viewRotation';
 
 export interface CubeSceneOptions {
   initialState?: CubeState;
+  /** When false, pointer drags only rotate the view; face turns are off (design preview). */
+  allowFaceTurns?: boolean;
   onStateChange?: (state: CubeState, move: Move | null) => void;
   onBusyChange?: (busy: boolean) => void;
 }
@@ -76,6 +84,7 @@ export class CubeScene {
   private readonly options: CubeSceneOptions;
   private readonly resizeObserver: ResizeObserver;
   private readonly reducedMotion: boolean;
+  private readonly allowFaceTurns: boolean;
 
   private drag: DragState = { kind: 'none' };
   private activeTurn: ActiveTurn | null = null;
@@ -85,6 +94,7 @@ export class CubeScene {
   constructor(container: HTMLElement, options: CubeSceneOptions = {}) {
     this.container = container;
     this.options = options;
+    this.allowFaceTurns = options.allowFaceTurns ?? true;
     this.reducedMotion =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -140,7 +150,7 @@ export class CubeScene {
 
   /** Queues a keyboard move. Moves run one at a time in order. */
   enqueueMove(move: Move): void {
-    if (this.disposed) {
+    if (this.disposed || !this.allowFaceTurns) {
       return;
     }
     this.scheduler.requestMove(move, { queue: true });
@@ -153,8 +163,13 @@ export class CubeScene {
     this.render();
   }
 
-  /** Cancels any turn in progress and restores the solved cube. */
-  resetCube(): void {
+  /** Cancels any turn in progress and restores the given cube state (solved by default). */
+  resetCube(state: CubeState = createSolvedCube()): void {
+    this.setCubeState(state);
+  }
+
+  /** Cancels any turn in progress and shows the given state without animation. */
+  setCubeState(state: CubeState): void {
     if (this.disposed) {
       return;
     }
@@ -163,7 +178,24 @@ export class CubeScene {
       this.model.finishLayerTurn(this.activeTurn.pivot);
       this.activeTurn = null;
     }
-    this.scheduler.reset(createSolvedCube());
+    this.scheduler.reset(state);
+    this.render();
+  }
+
+  /**
+   * Shows an Own Design sticker layout, including empty stickers. Used by the
+   * design preview, where face turns are disabled. Pass null to show the
+   * scheduler state again.
+   */
+  setDisplayFacelets(stickers: readonly (FaceLetter | null)[] | null): void {
+    if (this.disposed) {
+      return;
+    }
+    if (stickers === null) {
+      this.model.update(this.scheduler.getState());
+    } else {
+      this.model.updateDisplayFacelets(stickers);
+    }
     this.render();
   }
 
@@ -275,7 +307,8 @@ export class CubeScene {
     }
 
     // Right or middle button always rotates the view, never a face.
-    if (event.button !== 0) {
+    // During design previews every drag rotates the view so the design is safe.
+    if (event.button !== 0 || !this.allowFaceTurns) {
       this.beginViewDrag(event);
       return;
     }

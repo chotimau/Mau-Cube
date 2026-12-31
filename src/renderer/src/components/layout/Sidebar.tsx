@@ -1,12 +1,14 @@
 import { routesInGroup } from '../../navigation/routes';
 import type { ActiveRouteId } from '../../hooks/useHashRoute';
 import type { AppStatus } from '../../hooks/useAppStatus';
+import type { AccountAccess } from '../../navigation/accountAccess';
 import { CubeMark } from '../brand/CubeMark';
 import { NavItem } from './NavItem';
 
 interface SidebarProps {
   activeRouteId: ActiveRouteId;
   status: AppStatus;
+  access: AccountAccess | null;
 }
 
 function statusLine(status: AppStatus): { tone: 'ok' | 'idle' | 'warn'; text: string } {
@@ -24,10 +26,11 @@ function statusLine(status: AppStatus): { tone: 'ok' | 'idle' | 'warn'; text: st
 }
 
 /** Persistent sidebar: brand, main navigation, Admin entry and status. */
-export function Sidebar({ activeRouteId, status }: SidebarProps) {
+export function Sidebar({ activeRouteId, status, access }: SidebarProps) {
   const primaryRoutes = routesInGroup('primary');
   const adminRoutes = routesInGroup('administration');
   const summary = statusLine(status);
+  const currentAccess: AccountAccess = access ?? 'guest';
 
   return (
     <aside className="sidebar">
@@ -43,7 +46,7 @@ export function Sidebar({ activeRouteId, status }: SidebarProps) {
         <ul className="nav-list">
           {primaryRoutes.map((route) => (
             <li key={route.id}>
-              <NavItem route={route} active={route.id === activeRouteId} />
+              <NavItem route={route} active={route.id === activeRouteId} access={currentAccess} />
             </li>
           ))}
         </ul>
@@ -52,7 +55,7 @@ export function Sidebar({ activeRouteId, status }: SidebarProps) {
         <ul className="nav-list nav-list--admin" aria-label="Administration">
           {adminRoutes.map((route) => (
             <li key={route.id}>
-              <NavItem route={route} active={route.id === activeRouteId} />
+              <NavItem route={route} active={route.id === activeRouteId} access={currentAccess} />
             </li>
           ))}
         </ul>
