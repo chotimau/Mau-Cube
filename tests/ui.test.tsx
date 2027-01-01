@@ -12,7 +12,7 @@ const denied = {
 
 const bridge: MauCubeApi = {
   getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
-  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 1 }),
+  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 2 }),
   getSessionAccess: async () => 'guest',
   listDesigns: async () => ({ ok: true, value: { designs: [], limit: 12 } }),
   createDesign: async () => denied,
@@ -21,6 +21,9 @@ const bridge: MauCubeApi = {
   getDesignProgress: async () => denied,
   saveDesignProgress: async () => denied,
   clearDesignProgress: async () => denied,
+  listPuzzleProgress: async () => denied,
+  savePuzzleProgress: async () => denied,
+  clearPuzzleProgress: async () => denied,
 };
 
 function setHash(hash: string): void {
@@ -109,7 +112,9 @@ describe('sidebar navigation', () => {
     expect(
       within(mainNav()).getByRole('link', { name: 'Puzzles' }).getAttribute('aria-current'),
     ).toBe('page');
-    expect(screen.getByText('Planned for Phase 6')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Easy (3)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Medium (3)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hard (3)' })).toBeTruthy();
 
     fireEvent.click(within(mainNav()).getByRole('link', { name: 'Random Scramble' }));
     await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
@@ -133,16 +138,13 @@ describe('sidebar navigation', () => {
 
   it('offers real links between section pages', async () => {
     render(<App />);
-    setHash('#/puzzles');
-    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
-
-    fireEvent.click(screen.getByRole('link', { name: 'View Random Scramble' }));
+    setHash('#/scramble');
     await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
 
     fireEvent.click(screen.getByRole('link', { name: 'View Puzzles' }));
     await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
 
-    fireEvent.click(screen.getByRole('link', { name: 'Back to Home' }));
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Home' }));
     await waitFor(() => expect(headingText()).toBe('Pick up a cube.'));
   });
 });
@@ -184,10 +186,10 @@ describe('admin navigation', () => {
 });
 
 describe('interactive cube stage', () => {
-  it('shows the cube panel with controls on each section page', async () => {
+  it('shows the cube panel with controls on the Random Scramble page', async () => {
     render(<App />);
-    setHash('#/puzzles');
-    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+    setHash('#/scramble');
+    await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
 
     const stage = screen.getByRole('region', { name: 'Interactive cube stage' });
     expect(within(stage).getByRole('group', { name: '3D cube' })).toBeTruthy();

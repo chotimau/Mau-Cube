@@ -11,3 +11,8 @@ export {
   type DesignRepositoryErrorCode,
   type SavedDesignRecord,
 } from './repositories/designRepository';
+export {
+  PuzzleProgressRepository,
+  type PuzzleProgressRecord,
+  type PuzzleProgressSave,
+} from './repositories/puzzleRepository';

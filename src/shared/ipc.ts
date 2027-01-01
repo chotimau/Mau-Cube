@@ -13,7 +13,10 @@ export type IpcChannelName =
   | 'designs:delete'
   | 'designs:progress-get'
   | 'designs:progress-save'
-  | 'designs:progress-clear';
+  | 'designs:progress-clear'
+  | 'puzzles:progress-list'
+  | 'puzzles:progress-save'
+  | 'puzzles:progress-clear';
 
 export const IpcChannel = {
   GetAppInfo: 'app:get-info',
@@ -26,4 +29,7 @@ export const IpcChannel = {
   GetDesignProgress: 'designs:progress-get',
   SaveDesignProgress: 'designs:progress-save',
   ClearDesignProgress: 'designs:progress-clear',
+  ListPuzzleProgress: 'puzzles:progress-list',
+  SavePuzzleProgress: 'puzzles:progress-save',
+  ClearPuzzleProgress: 'puzzles:progress-clear',
 } as const satisfies Record<string, IpcChannelName>;

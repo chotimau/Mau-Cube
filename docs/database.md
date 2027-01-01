@@ -1,7 +1,8 @@
 # Mau Cube — Database Foundation
 
 Phase 1 establishes the SQLite foundation. Phase 5 adds the first domain
-tables for Own Design. Other domain tables arrive in their phases.
+tables for Own Design and Phase 6 adds per-puzzle progress. Other domain tables
+arrive in their phases.
 
 ## Engine
 
@@ -78,9 +79,25 @@ Applied migrations:
   transaction that enforces the configured library limit, updates one entry
   and removes one entry; `DesignProgressRepository` reads, upserts and clears
   the single progress row. Corrupt progress JSON is treated as no progress.
+- **2 — `create_puzzle_progress`** (`src/database/migrations.ts`):
+  - `puzzle_progress(puzzle_id TEXT PRIMARY KEY, current_facelets TEXT NOT
+    NULL, moves TEXT NOT NULL, completed INTEGER NOT NULL DEFAULT 0 CHECK
+    (completed IN (0, 1)), updated_at TEXT NOT NULL)`. One row per predefined
+    puzzle, keyed by the stable id from the static catalogue. The original
+    puzzle definition is not stored here; only the user's current 54-character
+    facelets, the move history as a JSON array and the derived completion flag
+    are stored. Saving replaces the row for that puzzle; clearing deletes it.
+  - `PuzzleProgressRepository` in
+    `src/database/repositories/puzzleRepository.ts` lists progress newest
+    first, reads one puzzle, upserts one row and clears one row. Corrupt move
+    JSON is treated as no progress.
+  - `PuzzleService` in `src/services/puzzleService.ts` checks registered access
+    and validates progress before storing: the facelets must be a legal cube,
+    the moves must be valid move tokens, and applying the moves to the fixed
+    original puzzle must produce exactly the saved facelets.
 
-Domain tables for accounts, scrambles, puzzle progress and preferences are
-added in their phases, once the requirements are finalised.
+Domain tables for accounts, scrambles and preferences are added in their
+phases, once the requirements are finalised.
 
 To add a migration, append an entry with the next version number. Never edit
 a migration that has been released.

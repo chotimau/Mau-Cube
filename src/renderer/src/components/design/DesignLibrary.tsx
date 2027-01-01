@@ -1,41 +1,6 @@
-import { FACE_COLOURS, type FaceLetter } from '../../../../engine';
-import { DESIGN_FACE_ORDER, type SavedDesign } from '../../../../shared/designs';
-import { NET_POSITION_BY_FACE } from '../../features/design/designDraft';
+import type { SavedDesign } from '../../../../shared/designs';
+import { CubeMiniNet } from '../cube/CubeMiniNet';
 import { Button } from '../ui/Button';
-
-interface DesignMiniNetProps {
-  facelets: string;
-}
-
-/** Small read-only net preview of a saved design. */
-export function DesignMiniNet({ facelets }: DesignMiniNetProps) {
-  const stickers = [...facelets] as FaceLetter[];
-  return (
-    <div className="design-mini-net" aria-hidden="true">
-      {DESIGN_FACE_ORDER.map((face) => {
-        const start = DESIGN_FACE_ORDER.indexOf(face) * 9;
-        return (
-          <div
-            key={face}
-            className={`design-mini-net__face design-mini-net__face--${NET_POSITION_BY_FACE[face]}`}
-          >
-            {Array.from({ length: 9 }, (_, offset) => {
-              const sticker = stickers[start + offset];
-              return (
-                <span
-                  key={offset}
-                  className={`design-mini-net__sticker sticker--${
-                    sticker ? FACE_COLOURS[sticker] : 'empty'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 function formatUpdatedAt(iso: string): string {
   const date = new Date(iso);
@@ -108,7 +73,7 @@ export function DesignLibrary({
           {designs.map((design) => (
             <li key={design.id} className="design-card">
               <div className="design-card__preview">
-                <DesignMiniNet facelets={design.facelets} />
+                <CubeMiniNet facelets={design.facelets} />
               </div>
               <div className="design-card__body">
                 <h3 className="design-card__name">{design.name}</h3>

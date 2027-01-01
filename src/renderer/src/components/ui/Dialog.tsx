@@ -8,6 +8,7 @@ interface DialogProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }
 
 function openNativeDialog(dialog: HTMLDialogElement): void {
@@ -40,7 +41,7 @@ function closeNativeDialog(dialog: HTMLDialogElement): void {
  * Accessible modal dialog built on the native <dialog> element.
  * Escape, the close button and a click on the backdrop all call `onClose`.
  */
-export function Dialog({ open, title, onClose, children, footer }: DialogProps) {
+export function Dialog({ open, title, onClose, children, footer, className }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -59,7 +60,7 @@ export function Dialog({ open, title, onClose, children, footer }: DialogProps) 
   return (
     <dialog
       ref={dialogRef}
-      className="dialog"
+      className={className ? `dialog ${className}` : 'dialog'}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

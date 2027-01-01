@@ -17,7 +17,7 @@ function renderRoute(routeId: ActiveRouteId, access: AccountAccess | null) {
     case 'design':
       return <DesignPage access={access} />;
     case 'puzzles':
-      return <PuzzlesPage />;
+      return <PuzzlesPage access={access} />;
     case 'scramble':
       return <ScramblePage />;
     case 'admin':

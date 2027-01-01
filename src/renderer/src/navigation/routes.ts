@@ -56,7 +56,6 @@ export const ROUTES: readonly AppRoute[] = [
     group: 'primary',
     access: 'everyone',
     icon: 'puzzles',
-    plannedPhase: 'Phase 6',
   },
   {
     id: 'scramble',

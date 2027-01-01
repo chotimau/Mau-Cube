@@ -2,6 +2,7 @@ import { app, ipcMain } from 'electron';
 
 import type { DatabaseManager } from '../database';
 import { DesignService } from '../services/designService';
+import { PuzzleService } from '../services/puzzleService';
 import { resolveSessionAccess } from '../services/sessionService';
 import { buildAppInfo, getDatabaseStatus } from '../services/systemService';
 import type { AccountAccess } from '../shared/access';
@@ -20,6 +21,7 @@ export function registerIpcHandlers({ database, getAccess, designLimit }: IpcDep
   const access =
     getAccess ?? (() => resolveSessionAccess({ isPackaged: app.isPackaged, env: process.env }));
   const designs = new DesignService(database, access, { limit: designLimit });
+  const puzzles = new PuzzleService(database, access);
 
   ipcMain.handle(IpcChannel.GetAppInfo, () =>
     buildAppInfo(app.getName(), app.getVersion(), process.platform),
@@ -46,4 +48,14 @@ export function registerIpcHandlers({ database, getAccess, designLimit }: IpcDep
   );
 
   ipcMain.handle(IpcChannel.ClearDesignProgress, () => designs.clearDesignProgress());
+
+  ipcMain.handle(IpcChannel.ListPuzzleProgress, () => puzzles.listPuzzleProgress());
+
+  ipcMain.handle(IpcChannel.SavePuzzleProgress, (_event, draft: unknown) =>
+    puzzles.savePuzzleProgress(draft),
+  );
+
+  ipcMain.handle(IpcChannel.ClearPuzzleProgress, (_event, puzzleId: unknown) =>
+    puzzles.clearPuzzleProgress(puzzleId),
+  );
 }

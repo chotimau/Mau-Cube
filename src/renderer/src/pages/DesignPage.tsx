@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { CubeState, FaceLetter, Move } from '../../../engine';
-import { solveCubeAsync, type SolveResult } from '../../../solver';
 import { canUseRegisteredFeatures, type AccountAccess } from '../../../shared/access';
 import {
   DESIGN_LIBRARY_LIMIT,
@@ -11,6 +10,7 @@ import {
   type SavedDesign,
 } from '../../../shared/designs';
 import { CubePanel } from '../components/cube/CubePanel';
+import { SolutionPanel } from '../components/cube/SolutionPanel';
 import { ColourPalette } from '../components/design/ColourPalette';
 import { DesignLibrary } from '../components/design/DesignLibrary';
 import { DesignStatusPanel, type DesignMessage } from '../components/design/DesignStatusPanel';
@@ -20,6 +20,7 @@ import { Icon } from '../components/icons/Icon';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
+import { useCubeSolver } from '../features/cube/useCubeSolver';
 import {
   clearDesignProgress,
   createDesign,
@@ -115,17 +116,7 @@ export function DesignPage({ access }: DesignPageProps) {
   const [renameError, setRenameError] = useState<string | null>(null);
 
   const [session, setSession] = useState<SolveSession | null>(null);
-  const [solution, setSolution] = useState<SolveResult | null>(null);
-  const [solveNotice, setSolveNotice] = useState<string | null>(null);
-  const [solving, setSolving] = useState(false);
-  const solveTokenRef = useRef(0);
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    return () => {
-      abortRef.current?.abort();
-    };
-  }, []);
+  const solver = useCubeSolver();
 
   // Initial load for registered sessions: library and unfinished draft.
   useEffect(() => {
@@ -438,12 +429,7 @@ export function DesignPage({ access }: DesignPageProps) {
   // ---------- Solving session ----------
 
   function closeSession(): void {
-    solveTokenRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setSolving(false);
-    setSolution(null);
-    setSolveNotice(null);
+    solver.reset();
     setSession(null);
   }
 
@@ -464,72 +450,33 @@ export function DesignPage({ access }: DesignPageProps) {
     }
     if (move === null) {
       // The shared cube was reset to the original design (or synced externally).
-      if (hasSessionMoves(session) || solving || solution || solveNotice) {
-        solveTokenRef.current += 1;
-        abortRef.current?.abort();
-        abortRef.current = null;
-        setSolving(false);
-        setSolution(null);
-        setSolveNotice(null);
+      if (hasSessionMoves(session) || solver.solving || solver.solution || solver.notice) {
+        solver.reset();
       }
       setSession(updateSessionState(session, next));
       return;
     }
     // A manual face turn makes any previous solution outdated.
-    solveTokenRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setSolving(false);
-    setSolution(null);
-    setSolveNotice('The cube changed. Solve again for a new solution.');
+    solver.clear('The cube changed. Solve again for a new solution.');
     setSession(updateSessionState(session, next));
   }
 
-  async function handleSolve(): Promise<void> {
-    if (!session || solving) {
+  function handleSolve(): void {
+    if (!session || solver.solving) {
       return;
     }
-    const token = solveTokenRef.current + 1;
-    solveTokenRef.current = token;
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const cubeToSolve = session.current;
-    setSolving(true);
-    setSolution(null);
-    setSolveNotice(null);
-    const result = await solveCubeAsync(cubeToSolve, { signal: controller.signal });
-    if (solveTokenRef.current !== token) {
-      return;
-    }
-    abortRef.current = null;
-    setSolving(false);
-    if (result.found) {
-      setSolution(result);
-    } else if (result.error.code === 'CANCELLED') {
-      setSolveNotice('Solving was cancelled.');
-    } else {
-      setSolveNotice(result.error.message);
-    }
+    void solver.solve(session.current);
   }
 
   function handleCancelSolve(): void {
-    solveTokenRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setSolving(false);
-    setSolveNotice('Solving was cancelled.');
+    solver.cancel();
   }
 
   function handleResetSession(): void {
     if (!session) {
       return;
     }
-    solveTokenRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setSolving(false);
-    setSolution(null);
-    setSolveNotice(null);
+    solver.reset();
     setSession(resetSession(session));
   }
 
@@ -596,10 +543,10 @@ export function DesignPage({ access }: DesignPageProps) {
               is not changed by these moves.
             </p>
             <div className="design-solve__actions">
-              <Button variant="primary" disabled={solving} onClick={() => void handleSolve()}>
-                {solving ? 'Solving…' : 'Solve cube'}
+              <Button variant="primary" disabled={solver.solving} onClick={handleSolve}>
+                {solver.solving ? 'Solving…' : 'Solve cube'}
               </Button>
-              {solving && (
+              {solver.solving && (
                 <Button variant="secondary" onClick={handleCancelSolve}>
                   Cancel solving
                 </Button>
@@ -612,42 +559,11 @@ export function DesignPage({ access }: DesignPageProps) {
               </Button>
             </div>
 
-            <div className="design-solution" aria-live="polite">
-              <p className="design-controls__label">Calculated solution</p>
-              {solving && (
-                <p className="design-solution__text" role="status">
-                  Calculating a solution with the Kociemba two-phase solver…
-                </p>
-              )}
-              {solution && solution.found && (
-                <div className="design-solution__result" role="status">
-                  <p className="design-solution__title">Solution ready</p>
-                  <p className="design-solution__meta">
-                    {solution.moveCount} {solution.moveCount === 1 ? 'move' : 'moves'} ·{' '}
-                    {solution.durationMs.toFixed(0)} ms
-                  </p>
-                  {solution.moveCount === 0 ? (
-                    <p className="design-solution__text">This cube is already solved.</p>
-                  ) : (
-                    <p className="design-solution__notation">{solution.notation}</p>
-                  )}
-                  <p className="design-hint">
-                    Kociemba solutions are usually short, but they are not guaranteed to be the
-                    shortest possible.
-                  </p>
-                </div>
-              )}
-              {solveNotice && (
-                <p className="design-message design-message--info" role="status">
-                  {solveNotice}
-                </p>
-              )}
-              {!solving && !solution && !solveNotice && (
-                <p className="design-solution__text">
-                  Choose Solve cube to calculate a solution for the current cube state.
-                </p>
-              )}
-            </div>
+            <SolutionPanel
+              solving={solver.solving}
+              solution={solver.solution}
+              notice={solver.notice}
+            />
           </section>
         </div>
       ) : (

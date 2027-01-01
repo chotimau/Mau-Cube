@@ -3,17 +3,21 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 5 — Own Design. The application has a working desktop shell,
+**Status:** Phase 6 — Puzzles. The application has a working desktop shell,
 persistent sidebar navigation, a pure TypeScript cube engine, an interactive
-3D cube on the section pages, cube validation, a Kociemba Two-Phase solver and
-the Own Design workspace: face and unfolded-net sticker entry, live 3D
-preview, validation feedback, a saved-design library (default limit 12),
-automatic unfinished-work persistence and a solving session in the shared
-cube. Accounts, puzzles, scramble generation and Admin tools are built in
-later phases.
+3D cube on the section pages, cube validation, a Kociemba Two-Phase solver, the
+Own Design workspace (face and unfolded-net sticker entry, live 3D preview,
+validation, saved-design library with default limit 12, unfinished-work
+persistence and a solving session) and the Puzzles workspace: a fixed catalogue
+of nine curated puzzles in Easy/Medium/Hard, mini-net previews, the shared
+interactive cube, automatic solving and separate per-puzzle progress for
+registered users. Accounts, random scramble generation and Admin tools are
+built in later phases.
 
-**Access in Phase 5:** accounts and sign-in arrive in Phase 7, so the app runs
-as a guest by default and Own Design stays locked with a clear explanation.
+**Access in Phase 6:** accounts and sign-in arrive in Phase 7, so the app runs
+as a guest by default. Guests can browse, play, solve and reset puzzles but
+cannot save or resume unfinished puzzle progress; Own Design stays locked.
+Registered progress is stored locally and restored when the same puzzle opens.
 For local inspection of the registered experience, the unpackaged build (for
 example `npm run dev` or `npm start`) accepts
 `MAU_CUBE_DEV_ACCESS=registered`, `administrator` or `guest`; packaged builds
@@ -77,6 +81,8 @@ npm run lint
   cube validation, Kociemba Two-Phase solver, tables, tests and measurements
 - [docs/phase-5-report.md](docs/phase-5-report.md) — Phase 5 implementation
   audit: Own Design requirements, corrections, tests, build and screenshots
+- [docs/phase-6-report.md](docs/phase-6-report.md) — Phase 6 completion report:
+  puzzle catalogue, progress, solver, tests, real-app inspection and screenshots
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 

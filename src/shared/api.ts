@@ -2,6 +2,7 @@
 
 import type { AccountAccess } from './access';
 import type { DesignDraft, DesignLibrary, DesignResult, SavedDesign } from './designs';
+import type { PuzzleProgress, PuzzleProgressDraft, PuzzleResult } from './puzzles';
 
 export type { AccountAccess } from './access';
 
@@ -41,4 +42,8 @@ export interface MauCubeApi {
   getDesignProgress(): Promise<DesignResult<DesignDraft | null>>;
   saveDesignProgress(draft: DesignDraft): Promise<DesignResult<{ updatedAt: string }>>;
   clearDesignProgress(): Promise<DesignResult<{ cleared: true }>>;
+
+  listPuzzleProgress(): Promise<PuzzleResult<PuzzleProgress[]>>;
+  savePuzzleProgress(draft: PuzzleProgressDraft): Promise<PuzzleResult<PuzzleProgress>>;
+  clearPuzzleProgress(puzzleId: string): Promise<PuzzleResult<{ cleared: boolean }>>;
 }
