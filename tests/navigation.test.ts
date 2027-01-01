@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { canAccessRoute } from '../src/renderer/src/navigation/access';
-import { PHASE_2_ACCESS } from '../src/renderer/src/navigation/accountAccess';
+import {
+  DEFAULT_SESSION_ACCESS,
+  canUseRegisteredFeatures,
+} from '../src/renderer/src/navigation/accountAccess';
 import {
   HOME_ROUTE,
   ROUTES,
@@ -89,8 +92,10 @@ describe('route access metadata', () => {
     expect(canAccessRoute(adminRoute.access, 'administrator')).toBe(true);
   });
 
-  it('uses guest access in Phase 2, so Admin is restricted', () => {
-    expect(PHASE_2_ACCESS).toBe('guest');
-    expect(canAccessRoute(getRoute('admin').access, PHASE_2_ACCESS)).toBe(false);
+  it('uses guest access by default, so Admin is restricted', () => {
+    expect(DEFAULT_SESSION_ACCESS).toBe('guest');
+    expect(canAccessRoute(getRoute('admin').access, DEFAULT_SESSION_ACCESS)).toBe(false);
+    expect(canUseRegisteredFeatures(DEFAULT_SESSION_ACCESS)).toBe(false);
+    expect(canUseRegisteredFeatures('registered')).toBe(true);
   });
 });

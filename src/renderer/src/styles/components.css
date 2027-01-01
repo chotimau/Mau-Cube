@@ -202,9 +202,18 @@
 
 .dialog__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 4px;
+}
+
+.dialog__footer .btn {
+  white-space: nowrap;
+}
+
+.dialog--wide {
+  width: min(680px, calc(100vw - 48px));
 }
 
 /* ---------- Cube artwork ---------- */

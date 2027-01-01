@@ -1,6 +1,8 @@
 # Mau Cube — Database Foundation
 
-Phase 1 establishes the SQLite foundation. It does not define domain tables yet.
+Phase 1 establishes the SQLite foundation. Phase 5 adds the first domain
+tables for Own Design and Phase 6 adds per-puzzle progress. Other domain tables
+arrive in their phases.
 
 ## Engine
 
@@ -57,9 +59,45 @@ The frontend shows the database as not available.
 - A failed migration rolls back; the database stays at the previous version.
 - Already applied migrations are skipped.
 
-The list `MIGRATIONS` is empty in Phase 1. Domain tables for accounts, designs,
-scrambles, puzzle progress and preferences are added in their phases, once the
-requirements are finalised.
+Applied migrations:
+
+- **1 — `create_designs`** (`src/database/migrations.ts`):
+  - `designs(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+    facelets TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`.
+    Saved designs store only the 54-character facelet string; cube state is
+    derived. There is no unique name constraint: every new design is a new
+    entry, so saving never overwrites another design.
+  - `design_progress(id INTEGER PRIMARY KEY CHECK (id = 1), stickers TEXT NOT
+    NULL, entry_mode TEXT NOT NULL, active_face TEXT NOT NULL,
+    selected_colour TEXT NOT NULL, design_id INTEGER REFERENCES designs(id) ON
+    DELETE SET NULL, name TEXT NOT NULL, updated_at TEXT NOT NULL)`. A single
+    row holds the newest unfinished draft (stickers as a JSON array), kept
+    apart from the saved-design library. Deleting a saved design clears only
+    the draft reference.
+- Repositories in `src/database/repositories/designRepository.ts` own the SQL:
+  `DesignRepository` lists newest-updated first, counts, creates inside a
+  transaction that enforces the configured library limit, updates one entry
+  and removes one entry; `DesignProgressRepository` reads, upserts and clears
+  the single progress row. Corrupt progress JSON is treated as no progress.
+- **2 — `create_puzzle_progress`** (`src/database/migrations.ts`):
+  - `puzzle_progress(puzzle_id TEXT PRIMARY KEY, current_facelets TEXT NOT
+    NULL, moves TEXT NOT NULL, completed INTEGER NOT NULL DEFAULT 0 CHECK
+    (completed IN (0, 1)), updated_at TEXT NOT NULL)`. One row per predefined
+    puzzle, keyed by the stable id from the static catalogue. The original
+    puzzle definition is not stored here; only the user's current 54-character
+    facelets, the move history as a JSON array and the derived completion flag
+    are stored. Saving replaces the row for that puzzle; clearing deletes it.
+  - `PuzzleProgressRepository` in
+    `src/database/repositories/puzzleRepository.ts` lists progress newest
+    first, reads one puzzle, upserts one row and clears one row. Corrupt move
+    JSON is treated as no progress.
+  - `PuzzleService` in `src/services/puzzleService.ts` checks registered access
+    and validates progress before storing: the facelets must be a legal cube,
+    the moves must be valid move tokens, and applying the moves to the fixed
+    original puzzle must produce exactly the saved facelets.
+
+Domain tables for accounts, scrambles and preferences are added in their
+phases, once the requirements are finalised.
 
 To add a migration, append an entry with the next version number. Never edit
 a migration that has been released.

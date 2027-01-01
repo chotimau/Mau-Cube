@@ -55,8 +55,9 @@ export function HomePage() {
       </section>
 
       <p className="home-note">
-        The interactive cube is available on each section page. Solving arrives in Phase 4; design,
-        puzzle and scramble tools arrive in Phases 5 and 6.
+        The interactive cube is available on each section page. Own Design lets registered sessions
+        build, validate, save and solve custom cubes. Puzzles are ready in Phase 6: pick a curated
+        scramble, solve it manually or ask for a solution. Random Scramble arrives in a later phase.
       </p>
     </div>
   );

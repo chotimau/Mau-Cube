@@ -5,6 +5,7 @@ import {
   faceletIndexForCubie,
   toFacelets,
   type CubeState,
+  type FaceLetter,
   type MoveFace,
 } from '../../../engine';
 import { FACE_NORMALS, dot, type Vec3 } from './faceTurn';
@@ -145,6 +146,25 @@ export class CubeModel {
         (sticker.mesh.material as THREE.MeshStandardMaterial).color.set(
           this.palette.colours[colour],
         );
+      }
+    }
+  }
+
+  /**
+   * Updates sticker colours from an Own Design sticker layout. Empty stickers
+   * (null) use the empty colour token, so partial designs preview correctly.
+   */
+  updateDisplayFacelets(stickers: readonly (FaceLetter | null)[]): void {
+    for (const slot of this.slots) {
+      const [x, y, z] = [slot.position.x, slot.position.y, slot.position.z];
+      for (const sticker of slot.stickers) {
+        const index = faceletIndexForCubie(sticker.face, x, y, z);
+        const letter = stickers[index];
+        const colour =
+          letter === null || letter === undefined
+            ? this.palette.empty
+            : this.palette.colours[FACE_COLOURS[letter]];
+        (sticker.mesh.material as THREE.MeshStandardMaterial).color.set(colour);
       }
     }
   }

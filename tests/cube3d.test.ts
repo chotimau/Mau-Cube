@@ -10,6 +10,7 @@ import {
   toFacelets,
   type CubeColour,
   type CubeState,
+  type FaceLetter,
   type MoveFace,
 } from '../src/engine';
 import { CubeModel } from '../src/renderer/src/cube3d/CubeModel';
@@ -27,6 +28,7 @@ const PALETTE: CubePalette = {
     green: '#55a071',
   },
   plastic: '#0e1012',
+  empty: '#252a30',
 };
 
 const MOVES: MoveFace[] = ['U', 'D', 'L', 'R', 'F', 'B'];
@@ -166,6 +168,39 @@ describe('CubeModel (Three.js object graph)', () => {
       const face = mesh.userData.face as MoveFace;
       const position = mesh.userData.cubiePosition as [number, number, number];
       const expected = colourForSticker(state, face, position);
+      const material = mesh.material as { color: { getHexString(): string } };
+      expect(`#${material.color.getHexString()}`).toBe(PALETTE.colours[expected]);
+    }
+    model.dispose();
+  });
+
+  it('shows empty preview stickers with the empty colour for Own Design', () => {
+    const model = new CubeModel(createSolvedCube(), PALETTE);
+    const layout = new Array<FaceLetter | null>(54).fill(null);
+    layout[0] = 'F';
+    model.updateDisplayFacelets(layout);
+
+    let assigned = 0;
+    let empty = 0;
+    for (const mesh of model.getStickerMeshes()) {
+      const material = mesh.material as { color: { getHexString(): string } };
+      const hex = `#${material.color.getHexString()}`;
+      if (hex === PALETTE.empty) {
+        empty += 1;
+      } else {
+        assigned += 1;
+        expect(hex).toBe(PALETTE.colours.green);
+      }
+    }
+    expect(assigned).toBe(1);
+    expect(empty).toBe(53);
+
+    // Switching back to a real cube state replaces the preview colours.
+    model.update(createSolvedCube());
+    for (const mesh of model.getStickerMeshes()) {
+      const face = mesh.userData.face as MoveFace;
+      const position = mesh.userData.cubiePosition as [number, number, number];
+      const expected = colourForSticker(createSolvedCube(), face, position);
       const material = mesh.material as { color: { getHexString(): string } };
       expect(`#${material.color.getHexString()}`).toBe(PALETTE.colours[expected]);
     }

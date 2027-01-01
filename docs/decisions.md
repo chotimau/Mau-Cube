@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phases 1–4)
+# Mau Cube — Technical Decisions (Phases 1–6)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -183,6 +183,67 @@ Every successful solution is applied to a clone of the validated cube using
 the engine's own move functions and checked with `isSolved`. A mismatch
 returns `INTERNAL_VERIFICATION_FAILED`. The input state is never changed.
 
+## D22. Shared access contract with a development override (Phase 5)
+
+`src/shared/access.ts` defines the three access levels and
+`canUseRegisteredFeatures`. The desktop process resolves the session level in
+`sessionService.ts`: packaged builds always return `guest`; unpackaged builds
+return `guest` unless `MAU_CUBE_DEV_ACCESS` names `registered`, `administrator`
+or `guest`. This lets Phase 5 be inspected without inventing accounts before
+Phase 7. The level is exposed through `session:get-access`, but permissions are
+enforced in `DesignService` on the desktop side, not in the interface. Phase 7
+replaces the resolver with the real account session and keeps the same service
+checks.
+
+## D23. Own Design storage: facelets only, progress kept separate (Phase 5)
+
+Saved designs store only their 54-character facelet string and derive cube
+state when opened. Unfinished work uses one separate `design_progress` row
+that is replaced on each change; it is never listed as a saved design. The
+renderer only saves a draft once it contains real work (stickers, a name or a
+saved-design reference), so discarding clears progress and a blank editor does
+not later appear as "restored" work. Library capacity comes from
+`DESIGN_LIBRARY_LIMIT` (12) and is configurable through the design service; a
+new design is refused with a clear message when full and never overwrites an
+existing entry. Editing an opened saved design updates the same id.
+
+## D24. Static curated puzzle catalogue (Phase 6)
+
+`src/shared/puzzles.ts` holds the complete predefined catalogue as frozen data:
+three Easy, three Medium and three Hard puzzles. Each entry has a stable id,
+name, hand-assigned difficulty, reproducible scramble notation, fixed
+54-character original facelets and a description. Nothing is generated when
+the page loads, and original definitions are never stored in the database or
+changed by play. Difficulty is deliberately manual: for example, Easy "Four
+Move Trigger" has four moves while Medium "Three Face Start" has three, so
+move count is not the classifying measure. Reclassifying a puzzle is a one-line
+change to its `difficulty` value. The initial nine-puzzle set is a Phase 6
+product choice that can be extended by editing the static list.
+
+## D25. Puzzle progress stores facelets and moves only (Phase 6)
+
+Migration 2 creates `puzzle_progress` keyed by the stable puzzle id. A row
+holds `current_facelets`, the JSON move array, a derived `completed` flag and
+`updated_at`; the original puzzle definition remains in the static catalogue.
+`PuzzleService` rebuilds the current cube from the original and the moves,
+requires the result to equal `current_facelets`, validates that the cube is
+legal, and enforces registered access on the desktop side for list, save and
+clear. The renderer auto-saves registered progress on each move through a
+serialized promise chain and keeps guest sessions in memory only.
+
+## D26. Shared solver hook and solution panel; navigation guard (Phase 6)
+
+The Phase 5 Design page solver integration was extracted into
+`features/cube/useCubeSolver.ts` and `components/cube/SolutionPanel.tsx` and
+shared by Own Design and Puzzles, so both use the same Kociemba entry point,
+validation, stale-solution clearing and notation/move-count/duration display.
+There is no playback; the solution is shown as notation. `CubeMiniNet` was
+extracted from the Own Design library so puzzle cards reuse the existing
+mini-net preview. In-app navigation is guarded by a small module
+(`navigation/navigationGuard.ts`) consulted by `useHashRoute`, which restores
+the current hash and opens the leave dialog when an unfinished puzzle would be
+lost.
+
 ## Open decisions (from Master Specification Section 16)
 
 None of these are finally decided in Phase 1. Phase 2 proposes values for
@@ -190,9 +251,12 @@ colour HEX values and typography in `docs/phase-2-report.md`; they need
 approval. Phase 3 proposes mouse gestures and keyboard mappings in
 `docs/phase-3-report.md`; they also need approval. Phase 4 proposes solver
 defaults and the HTM move-count convention in `docs/phase-4-report.md`; they
-also need approval.
+also need approval. Phase 5 implements a configurable library limit with 12 as
+the initial default; the final value is still open. Phase 6 uses the three
+manual difficulty labels and the initial nine-puzzle catalogue; both are
+editable product data rather than algorithmic rules.
 
-- Saved-design limit (10 or 12)
+- Saved-design limit (12 is the Phase 5 default; still open)
 - Final colour HEX values
 - Typography
 - Mouse gestures

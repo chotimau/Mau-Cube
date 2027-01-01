@@ -1,16 +1,17 @@
 import { canAccessRoute } from '../../navigation/access';
-import { PHASE_2_ACCESS } from '../../navigation/accountAccess';
+import type { AccountAccess } from '../../navigation/accountAccess';
 import { hashForRoute, type AppRoute } from '../../navigation/routes';
 import { Icon } from '../icons/Icon';
 
 interface NavItemProps {
   route: AppRoute;
   active: boolean;
+  access: AccountAccess;
 }
 
 /** One sidebar navigation entry with active and restricted states. */
-export function NavItem({ route, active }: NavItemProps) {
-  const restricted = !canAccessRoute(route.access, PHASE_2_ACCESS);
+export function NavItem({ route, active, access }: NavItemProps) {
+  const restricted = !canAccessRoute(route.access, access);
   const className = ['nav-item', active ? 'is-active' : '', restricted ? 'is-restricted' : '']
     .filter(Boolean)
     .join(' ');

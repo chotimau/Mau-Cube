@@ -213,10 +213,18 @@ describe('DatabaseManager', () => {
     expect(() => manager.getConnection()).toThrowError(/not initialised/i);
   });
 
-  it('uses the application migrations by default (none yet in Phase 1)', () => {
+  it('uses the application migrations by default', () => {
     const manager = new DatabaseManager();
     manager.initialize(':memory:');
-    expect(manager.getSchemaVersion()).toBe(0);
+    expect(manager.getSchemaVersion()).toBe(2);
+    const tables = manager
+      .getConnection()
+      .getHandle()
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all() as Array<{ name: string }>;
+    expect(tables.map((table) => table.name)).toEqual(
+      expect.arrayContaining(['designs', 'design_progress', 'puzzle_progress']),
+    );
     manager.close();
   });
 });

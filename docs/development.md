@@ -39,8 +39,18 @@ The window opens on the Home screen with the persistent sidebar. The sidebar
 footer shows the application version and local storage status. Section pages
 contain the interactive 3D cube stage. Turn faces with a mouse drag or the
 U D L R F B keys (Shift for inverse); rotate the view by dragging the
-background or right-dragging. Section tools for later phases show an
-introduction panel.
+background or right-dragging. Own Design contains the sticker editor, live
+preview, validation, saved-design library and solving session. Puzzles
+contains the curated catalogue, difficulty filters, mini-net previews, the
+shared interactive cube, automatic solving, reset and (for registered
+sessions) saved progress with resume/discard choices.
+
+Since there are no accounts yet (Phase 7), the app is a guest by default: Own
+Design is locked and guests cannot save puzzle progress, though they can
+browse, play, solve and reset puzzles. Unpackaged development runs can set
+`MAU_CUBE_DEV_ACCESS=registered` (or `administrator`, or `guest`) to inspect
+the registered experience locally, including saving and resuming puzzle
+progress; packaged builds ignore this override.
 
 ## Build
 
@@ -107,6 +117,37 @@ environment; UI tests use jsdom through a file-level pragma.
   calls, asynchronous solving, invalid cubes and options, limits, cancellation
   and verification on a clone. The first solver test builds the tables and has
   a 30 s timeout on slower machines.
+- `tests/design-logic.test.ts` — Own Design draft helpers (fixed centres,
+  sticker assignment, face clearing, solved fill, saved-design draft), Phase 4
+  validation integration (incomplete, colour counts, invalid pieces, twisted
+  corner, flipped edge, parity) and both solving-session edit choices.
+- `tests/design-store.test.ts` — session access resolution (including the
+  unpackaged development override), migration 1, design and progress
+  repositories, library capacity and no-overwrite behaviour, configurable
+  limit, input validation, guest denial, progress separation/replacement/clear,
+  corrupt progress and persistence across database file restarts.
+- `tests/own-design.test.tsx` — jsdom UI tests with an in-memory bridge and a
+  fake 3D scene: guest gate, both entry methods with preserved switching,
+  colour assignment and fixed centres, 2D/3D preview sync and blocked face
+  turns, validation messages, save/open/edit/rename/delete, library limit,
+  automatic progress save/restore/discard, solver integration in the shared
+  cube, manual turns clearing solutions, reset to design and both edit-during-
+  session choices.
+- `tests/puzzles.test.ts` — static catalogue: nine unique stable ids, three
+  per difficulty, sorted groups and filter helper, scramble notation validity,
+  reproducible scrambles matching the stored original facelets, legal faces,
+  frozen catalogue immutability and progress draft shape checks.
+- `tests/puzzle-store.test.ts` — migration 2 and `puzzle_progress`
+  repository/service: save/list/get/clear, replacement, timestamps,
+  completion derivation, input/unknown-puzzle/inconsistent-state rejection,
+  guest `ACCESS_DENIED`, original immutability and persistence across database
+  file restarts.
+- `tests/puzzles-ui.test.tsx` — jsdom UI tests with a stateful in-memory bridge
+  and fake 3D scene: catalogue categories, previews and difficulty filtering,
+  saved-progress cards, starting puzzles, manual moves, real Kociemba solver
+  integration with stale-solution clearing, reset warning/restore, leave
+  save/resume/discard, restore after remount, guest restrictions and the
+  navigation guard.
 
 ## Configuration files
 

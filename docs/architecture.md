@@ -33,12 +33,16 @@ Channels are declared in `src/shared/ipc.ts`. The preload script maps each
 function of `MauCubeApi` (`src/shared/api.ts`) to one `ipcRenderer.invoke`
 channel. Handlers are registered in one place: `src/main/ipc.ts`.
 
-Phase 1 exposes only two channels:
+Channels registered so far:
 
 | Channel | Purpose |
 |---|---|
 | `app:get-info` | Application name, version and platform |
 | `database:get-status` | Database ready flag and schema version |
+| `session:get-access` | Current session access level (`guest`, `registered`, `administrator`) |
+| `designs:list`, `designs:create`, `designs:update`, `designs:delete` | Saved-design library |
+| `designs:progress-get`, `designs:progress-save`, `designs:progress-clear` | Unfinished Own Design work |
+| `puzzles:progress-list`, `puzzles:progress-save`, `puzzles:progress-clear` | Per-puzzle progress for registered sessions |
 
 The preload script runs sandboxed, so it cannot import shared modules at
 runtime. It repeats the channel names as literals and type-checks them against
@@ -85,8 +89,8 @@ mau-cube/
 
 `src/engine` holds the cube engine and cube validation (`src/engine/README.md`),
 and `src/solver` holds the Phase 4 Kociemba solver (`src/solver/README.md`).
-`src/features` and `src/utils` contain only a short README; their code arrives
-in later phases.
+`src/features` contains renderer feature modules for Own Design, puzzles and
+the shared solver hook; `src/utils` holds shared helpers.
 
 ## 3. Frontend build
 
@@ -95,8 +99,8 @@ in later phases.
 - In development, Vite serves the frontend at `http://127.0.0.1:5173`.
   Electron loads that URL when `MAU_CUBE_DEV_SERVER_URL` is set and the app is
   not packaged.
-- Three.js is installed as a dependency but is not used yet. It is reserved
-  for the cube visualisation in Phase 3.
+- Three.js renders the shared cube and the Own Design preview; its production
+  bundle includes the solver module used by the Own Design solving session.
 
 ### Interface and navigation (Phase 2)
 
@@ -110,10 +114,9 @@ in later phases.
   colour, font, spacing and radius value; the other files use the variables.
 - Each route has an `access` value (`everyone` or `administrator`). The Admin
   route is `administrator` and is shown with a Restricted badge and an access
-  gate. The session access level is fixed to `guest` in
-  `navigation/accountAccess.ts`. This is interface metadata only: Phase 7 must
-  supply the real access level from the desktop process and enforce permissions
-  there.
+  gate. Session access comes from the desktop process since Phase 5 (guest by
+  default until Phase 7 accounts exist); the interface gate is still metadata,
+  while the desktop service enforces Own Design permissions.
 - `useAppStatus` reads app info and database status through the Phase 1 bridge
   and shows them in the sidebar footer. If the bridge is missing, the status
   shows as unavailable.
@@ -157,14 +160,92 @@ in later phases.
   generator-based two-phase IDA*; `solver.ts` exposes `solveCube` (sync) and
   `solveCubeAsync` (yields to the event loop) with validation, limits,
   cancellation and verification on a clone of the input.
-- The solver is not connected to the interface in Phase 4. Future features
-  (Own Design, Puzzles, Random Scramble) call it from `src/solver`.
+- The Own Design solving session and the Puzzles solving session both call
+  `solveCubeAsync` from `src/solver` through the shared renderer hook
+  `src/renderer/src/features/cube/useCubeSolver.ts` and shared
+  `components/cube/SolutionPanel.tsx`. There is no second solver. Random
+  Scramble will call the same module in a later phase.
 
-## 6. Database
+## 6. Own Design (Phase 5)
+
+- **Access:** `src/services/sessionService.ts` resolves the session access in the
+  desktop process. Unpackaged builds can set `MAU_CUBE_DEV_ACCESS` to
+  `registered`, `administrator` or `guest`; packaged builds and the default
+  are `guest` until Phase 7 accounts exist. `DesignService` checks access for
+  every library and progress operation, so guests are denied in application
+  logic, not only in the interface. `useSessionAccess` reads the access level
+  through `session:get-access`.
+- **Design contracts:** `src/shared/designs.ts` holds the 54-sticker draft
+  shape, the saved-design shape, the name limits and the default library limit
+  (`DESIGN_LIBRARY_LIMIT = 12`, configurable through the design service and
+  exposed to the interface with the library).
+- **Business logic:** `src/services/designService.ts` checks access, names,
+  library capacity and design validity. It validates saved facelets with the
+  Phase 4 `validateFacelets` function; it does not duplicate cube validation.
+  Progress is stored separately from saved designs.
+- **Storage:** migration 1 creates `designs` (name, 54-character facelets,
+  timestamps) and the single-row `design_progress` table. Repositories live in
+  `src/database/repositories/designRepository.ts`.
+- **Renderer:** `src/renderer/src/features/design/` holds pure draft, validation
+  and session helpers plus the bridge wrapper `designApi.ts`.
+  `pages/DesignPage.tsx` and `components/design/` provide the face editor, the
+  unfolded cube net, six-colour palette, validation summary, saved-design
+  library, unfinished progress restore and the shared-cube solving session.
+  Editing during a session opens a dialog with Option A (return to original
+  design) and Option B (use current cube state).
+- **3D preview:** `CubePanel` accepts `displayFacelets`, `allowFaceTurns` and
+  `showResetCube`. In preview mode the scene shows partial stickers through
+  `CubeModel.updateDisplayFacelets` (with the `--cube-empty` token), all drags
+  rotate the view, and face turns and queueing are disabled so the preview
+  cannot overwrite the design.
+
+## 7. Puzzles (Phase 6)
+
+- **Catalogue:** `src/shared/puzzles.ts` is the single source of the predefined
+  catalogue: nine frozen `PredefinedPuzzle` entries with stable ids, name,
+  hand-assigned difficulty (`easy`, `medium`, `hard`), reproducible scramble
+  notation, fixed 54-character original facelets and a short description.
+  `getPuzzle` and `puzzlesForDifficulty` read this static list; no puzzle is
+  generated at load time. Editing difficulty means editing the category in
+  this file. Original definitions live only here, never in user progress.
+- **Puzzle service and storage:** `src/services/puzzleService.ts` runs in the
+  desktop process behind IPC. It checks registered access for listing, saving
+  and clearing progress, validates the draft shape, checks that the facelets
+  are a legal cube and that applying the stored moves to the fixed original
+  puzzle produces exactly `currentFacelets`. Completion is derived from
+  `isSolved`. Migration 2 adds `puzzle_progress`, keyed by `puzzle_id`;
+  `src/database/repositories/puzzleRepository.ts` owns the SQL.
+- **Renderer:** `src/renderer/src/features/puzzles/puzzleApi.ts` wraps the
+  bridge and `puzzleSession.ts` holds pure session helpers (create from
+  original or saved progress, append a move, detect unfinished work, reset).
+  `pages/PuzzlesPage.tsx` renders the three difficulty categories, filter
+  buttons, mini-net previews, the shared `CubePanel`, the shared solver panel,
+  move history, reset warning and leave dialog.
+- **Progress separation:** the session keeps the current cube, move history,
+  completion and restore flag in renderer state; saved progress stores only
+  `current_facelets`, `moves`, derived `completed` and `updated_at`. The
+  original puzzle definition is never written and is restored exactly by
+  reset. Registered sessions auto-save each move through a serialized promise
+  chain so closing the app does not lose work; leaving offers explicit Discard
+  and Save choices. Guests keep the session only in memory.
+- **Navigation guard:** `src/renderer/src/navigation/navigationGuard.ts` lets
+  the Puzzles page intercept in-app hash navigation while an unfinished puzzle
+  is active. `hooks/useHashRoute.ts` consults the guard before accepting a new
+  hash; a blocked change restores the current hash and opens the leave dialog.
+  Leaving by sidebar link uses the same Discard/Save choices as the Leave
+  puzzle button.
+- **Shared cube and previews:** puzzle playback uses the existing `CubePanel`
+  with view rotation, manual turns, keyboard controls, mouse drag and no
+  built-in reset button (the page supplies its own warning dialog). Puzzle
+  cards reuse `CubeMiniNet`, extracted from the Own Design library, which draws
+  the existing six-colour mini net from facelets. The original scrambled
+  configuration is previewed.
+
+## 8. Database
 
 See [database.md](./database.md). Only the desktop process opens SQLite.
 The frontend never receives the connection object.
 
-## 7. Decisions and rationale
+## 9. Decisions and rationale
 
 See [decisions.md](./decisions.md).

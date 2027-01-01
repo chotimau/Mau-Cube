@@ -15,11 +15,58 @@ export interface Migration {
 /**
  * Ordered list of schema migrations.
  *
- * Phase 1 only establishes the migration mechanism. Domain tables (accounts,
- * designs, puzzles, progress, preferences) are added here in later phases when
- * their requirements are finalised. Do not invent schemas ahead of time.
+ * Phase 5 adds saved Own Design configurations and separate unfinished design
+ * progress. Phase 6 adds saved Puzzles progress, keyed by the stable puzzle id
+ * from the static catalogue. Original puzzle definitions are not stored in the
+ * database. Tables for accounts, scrambles and preferences are added in their
+ * phases when their requirements are finalised.
  */
-export const MIGRATIONS: readonly Migration[] = [];
+export const MIGRATIONS: readonly Migration[] = [
+  {
+    version: 1,
+    name: 'create_designs',
+    up: (db) => {
+      // Saved designs store only the 54-character facelet string. The cube
+      // state (cp/co/ep/eo) is derived from it with the engine.
+      db.exec(`
+        CREATE TABLE designs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          facelets TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        CREATE TABLE design_progress (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          stickers TEXT NOT NULL,
+          entry_mode TEXT NOT NULL,
+          active_face TEXT NOT NULL,
+          selected_colour TEXT NOT NULL,
+          design_id INTEGER REFERENCES designs(id) ON DELETE SET NULL,
+          name TEXT NOT NULL DEFAULT '',
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+  },
+  {
+    version: 2,
+    name: 'create_puzzle_progress',
+    up: (db) => {
+      // One progress row per predefined puzzle. Facelets and move history are
+      // stored; the current cube state is derived from the original puzzle.
+      db.exec(`
+        CREATE TABLE puzzle_progress (
+          puzzle_id TEXT PRIMARY KEY,
+          current_facelets TEXT NOT NULL,
+          moves TEXT NOT NULL,
+          completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+  },
+];
 
 const MIGRATIONS_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS schema_migrations (
