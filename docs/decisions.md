@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phases 1–6)
+# Mau Cube — Technical Decisions (Phases 1–7)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -85,8 +85,10 @@ with a lock and a Restricted badge. Because no accounts exist, the route shows
 an access gate page and no admin tools. The session access is fixed to `guest`
 in `navigation/accountAccess.ts`; there is no client-side switch to change it.
 
-The interface access check is not security. Phase 7 must supply the real
-access level from the desktop process and enforce permissions there.
+The interface access check is not security. An accounts phase must supply
+the real signed-in access level from the desktop process and enforce
+permissions there; the desktop services already enforce permissions for each
+domain.
 
 ## D12. jsdom and React Testing Library for UI tests (Phase 2)
 
@@ -191,9 +193,9 @@ returns `INTERNAL_VERIFICATION_FAILED`. The input state is never changed.
 return `guest` unless `MAU_CUBE_DEV_ACCESS` names `registered`, `administrator`
 or `guest`. This lets Phase 5 be inspected without inventing accounts before
 Phase 7. The level is exposed through `session:get-access`, but permissions are
-enforced in `DesignService` on the desktop side, not in the interface. Phase 7
-replaces the resolver with the real account session and keeps the same service
-checks.
+enforced in `DesignService` on the desktop side, not in the interface. The
+accounts phase will replace the resolver with the real account session and
+keep the same service checks.
 
 ## D23. Own Design storage: facelets only, progress kept separate (Phase 5)
 
@@ -243,6 +245,45 @@ mini-net preview. In-app navigation is guarded by a small module
 (`navigation/navigationGuard.ts`) consulted by `useHashRoute`, which restores
 the current hash and opens the leave dialog when an unfinished puzzle would be
 lost.
+
+## D27. Random scramble generation in a pure module (Phase 7)
+
+`src/scramble/generator.ts` is pure TypeScript with no React or Three.js
+imports. A scramble is a random sequence of standard face turns applied to a
+solved cube with the existing engine (`applyMoves`), so every result is a
+legally reachable state and the engine remains the only cube-state
+representation. The default length is 20 moves (maximum 100), all 18 standard
+moves are possible and two consecutive moves never share an axis to avoid
+obvious cancelling patterns. The generator does not classify or filter by
+difficulty, and `random`/`length` are injectable for tests. Each active session
+keeps its immutable original state from this generation; reset restores that
+state and notation without generating a new scramble.
+
+## D28. Saved scrambles use a separate table and migration 3 (Phase 7)
+
+Explicitly saved scrambles use their own `saved_scrambles` table (migration 3)
+and `ScrambleService`/`ScrambleRepository` instead of sharing `designs`. This
+keeps design-library entries separate from random scrambles while reusing the
+saved-design conventions: shared name rules and `DESIGN_LIBRARY_LIMIT` (12 by
+default, configurable), registered-only access, no automatic overwrite, a
+transactional limit check and the same open/rename/delete model. A row stores
+the name, reproducible notation, exact original facelets and timestamps; cube
+state is derived with the engine. The service validates legality with
+`validateFacelets` and requires the notation to reproduce the stored facelets,
+so a saved scramble can always be reopened exactly. Generating a new scramble
+never writes to this table, and saving is always explicit.
+
+## D29. Shared cube, solver and library UI with scramble wording (Phase 7)
+
+The Random Scramble page reuses `CubePanel` (with `showResetCube={false}` and
+its own guarded reset), `useCubeSolver`, `SolutionPanel` and `CubeMiniNet`.
+`DesignLibrary` is generic over the saved entry type and accepts optional
+wording props, so Own Design keeps its existing defaults while saved scrambles
+get their own labels and empty state. Each session freezes the original generated state
+and notation; saving after manual moves still stores the original generated
+configuration, never the manual moves. The task brief defined Phase 7 as
+Random Scramble; accounts, sign-in and administration remain unimplemented and
+the existing Admin entry stays Restricted.
 
 ## Open decisions (from Master Specification Section 16)
 

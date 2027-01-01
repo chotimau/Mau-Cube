@@ -3,9 +3,9 @@
  *
  * Routes are plain data. The app uses a hash router so navigation works both in
  * the Vite dev server and when the packaged app loads index.html from disk.
- * Access metadata describes who may use a route. Phase 2 only uses it to show
- * the restricted state. Real permission checks arrive with accounts in Phase 7
- * and must run in the desktop process, not only in this interface.
+ * Access metadata describes who may use a route. The interface uses it to show
+ * the restricted state. Real permission checks run in the desktop process and
+ * must not rely on this metadata.
  */
 
 export type RouteId = 'home' | 'design' | 'puzzles' | 'scramble' | 'admin';
@@ -65,7 +65,6 @@ export const ROUTES: readonly AppRoute[] = [
     group: 'primary',
     access: 'everyone',
     icon: 'scramble',
-    plannedPhase: 'Phase 6',
   },
   {
     id: 'admin',

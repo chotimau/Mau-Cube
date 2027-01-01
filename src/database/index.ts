@@ -16,3 +16,9 @@ export {
   type PuzzleProgressRecord,
   type PuzzleProgressSave,
 } from './repositories/puzzleRepository';
+export {
+  ScrambleRepository,
+  ScrambleRepositoryError,
+  type SavedScrambleRecord,
+  type ScrambleRepositoryErrorCode,
+} from './repositories/scrambleRepository';

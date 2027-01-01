@@ -56,8 +56,9 @@ export function HomePage() {
 
       <p className="home-note">
         The interactive cube is available on each section page. Own Design lets registered sessions
-        build, validate, save and solve custom cubes. Puzzles are ready in Phase 6: pick a curated
-        scramble, solve it manually or ask for a solution. Random Scramble arrives in a later phase.
+        build, validate, save and solve custom cubes. Puzzles offer curated scrambles with saved
+        progress. Random Scramble generates a fresh scramble on demand and lets registered sessions
+        save their favourites.
       </p>
     </div>
   );

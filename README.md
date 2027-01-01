@@ -3,25 +3,28 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 6 — Puzzles. The application has a working desktop shell,
-persistent sidebar navigation, a pure TypeScript cube engine, an interactive
-3D cube on the section pages, cube validation, a Kociemba Two-Phase solver, the
-Own Design workspace (face and unfolded-net sticker entry, live 3D preview,
-validation, saved-design library with default limit 12, unfinished-work
-persistence and a solving session) and the Puzzles workspace: a fixed catalogue
-of nine curated puzzles in Easy/Medium/Hard, mini-net previews, the shared
-interactive cube, automatic solving and separate per-puzzle progress for
-registered users. Accounts, random scramble generation and Admin tools are
-built in later phases.
+**Status:** Phase 7 — Random Scramble. The application has a working desktop
+shell, persistent sidebar navigation, a pure TypeScript cube engine, an
+interactive 3D cube on the section pages, cube validation, a Kociemba
+Two-Phase solver, the Own Design workspace (face and unfolded-net sticker
+entry, live 3D preview, validation, saved-design library with default limit 12,
+unfinished-work persistence and a solving session), the Puzzles workspace (a
+fixed catalogue of nine curated puzzles in Easy/Medium/Hard, mini-net previews,
+the shared interactive cube, automatic solving and separate per-puzzle progress
+for registered users) and the Random Scramble workspace: a fresh 20-move
+random scramble on demand, standard notation, the shared cube with manual and
+keyboard turns, reset to the exact original scramble, the shared solver and an
+explicitly saved scramble library for registered users. Accounts, sign-in and
+Admin tools are still not available.
 
-**Access in Phase 6:** accounts and sign-in arrive in Phase 7, so the app runs
-as a guest by default. Guests can browse, play, solve and reset puzzles but
-cannot save or resume unfinished puzzle progress; Own Design stays locked.
-Registered progress is stored locally and restored when the same puzzle opens.
-For local inspection of the registered experience, the unpackaged build (for
-example `npm run dev` or `npm start`) accepts
-`MAU_CUBE_DEV_ACCESS=registered`, `administrator` or `guest`; packaged builds
-ignore this variable and always start as guest.
+**Access in Phase 7:** accounts and sign-in are not available yet, so the app
+runs as a guest by default. Guests can generate, turn, solve and reset random
+scrambles, play and solve puzzles, and use the shared cube, but cannot save
+scrambles or puzzle progress; Own Design stays locked. Registered data is
+stored locally and restored after restart. For local inspection of the
+registered experience, the unpackaged build (for example `npm run dev` or
+`npm start`) accepts `MAU_CUBE_DEV_ACCESS=registered`, `administrator` or
+`guest`; packaged builds ignore this variable and always start as guest.
 
 ## Technology
 
@@ -83,6 +86,9 @@ npm run lint
   audit: Own Design requirements, corrections, tests, build and screenshots
 - [docs/phase-6-report.md](docs/phase-6-report.md) — Phase 6 completion report:
   puzzle catalogue, progress, solver, tests, real-app inspection and screenshots
+- [docs/phase-7-report.md](docs/phase-7-report.md) — Phase 7 completion report:
+  random scramble generation, original-state reset, saved scrambles, permissions,
+  tests, real-app inspection and screenshots
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 

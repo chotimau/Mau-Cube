@@ -216,14 +216,14 @@ describe('DatabaseManager', () => {
   it('uses the application migrations by default', () => {
     const manager = new DatabaseManager();
     manager.initialize(':memory:');
-    expect(manager.getSchemaVersion()).toBe(2);
+    expect(manager.getSchemaVersion()).toBe(3);
     const tables = manager
       .getConnection()
       .getHandle()
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
       .all() as Array<{ name: string }>;
     expect(tables.map((table) => table.name)).toEqual(
-      expect.arrayContaining(['designs', 'design_progress', 'puzzle_progress']),
+      expect.arrayContaining(['designs', 'design_progress', 'puzzle_progress', 'saved_scrambles']),
     );
     manager.close();
   });

@@ -121,7 +121,7 @@ function createBackend(options: BackendOptions = {}) {
 
   const bridge: MauCubeApi = {
     getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
-    getDatabaseStatus: async () => ({ ready: true, schemaVersion: 2 }),
+    getDatabaseStatus: async () => ({ ready: true, schemaVersion: 3 }),
     getSessionAccess: async () => access,
 
     listDesigns: async () => ({ ok: true, value: { designs: [], limit: 12 } }),
@@ -166,6 +166,10 @@ function createBackend(options: BackendOptions = {}) {
       }
       return { ok: true, value: { cleared: progress.delete(puzzleId) } };
     },
+    listSavedScrambles: async () => denied,
+    createSavedScramble: async () => denied,
+    updateSavedScramble: async () => denied,
+    deleteSavedScramble: async () => denied,
   };
 
   return { bridge, progress, calls };

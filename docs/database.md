@@ -1,8 +1,8 @@
 # Mau Cube — Database Foundation
 
 Phase 1 establishes the SQLite foundation. Phase 5 adds the first domain
-tables for Own Design and Phase 6 adds per-puzzle progress. Other domain tables
-arrive in their phases.
+tables for Own Design, Phase 6 adds per-puzzle progress and Phase 7 adds saved
+random scrambles. Other domain tables arrive in their phases.
 
 ## Engine
 
@@ -95,9 +95,26 @@ Applied migrations:
     and validates progress before storing: the facelets must be a legal cube,
     the moves must be valid move tokens, and applying the moves to the fixed
     original puzzle must produce exactly the saved facelets.
+- **3 — `create_saved_scrambles`** (`src/database/migrations.ts`):
+  - `saved_scrambles(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+    scramble TEXT NOT NULL, facelets TEXT NOT NULL, created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL)`. Each row is an explicitly saved random
+    scramble. `facelets` is the exact original generated 54-character
+    configuration and `scramble` is the standard notation that reproduces it;
+    cube state is derived with the engine. The table is separate from `designs`
+    and `puzzle_progress`.
+  - `ScrambleRepository` in
+    `src/database/repositories/scrambleRepository.ts` lists newest-updated
+    first, counts, creates inside a transaction that enforces the configured
+    library limit, updates one entry and removes one entry.
+  - `ScrambleService` in `src/services/scrambleService.ts` checks registered
+    access on every operation, validates names with the saved-design rules,
+    checks that the facelets are a legal cube and that the stored notation
+    produces exactly those facelets, and enforces the saved-design limit
+    (default 12, configurable).
 
-Domain tables for accounts, scrambles and preferences are added in their
-phases, once the requirements are finalised.
+Domain tables for accounts and preferences remain for their phases, once the
+requirements are finalised.
 
 To add a migration, append an entry with the next version number. Never edit
 a migration that has been released.

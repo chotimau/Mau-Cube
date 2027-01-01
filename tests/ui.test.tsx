@@ -12,7 +12,7 @@ const denied = {
 
 const bridge: MauCubeApi = {
   getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
-  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 2 }),
+  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 3 }),
   getSessionAccess: async () => 'guest',
   listDesigns: async () => ({ ok: true, value: { designs: [], limit: 12 } }),
   createDesign: async () => denied,
@@ -24,6 +24,10 @@ const bridge: MauCubeApi = {
   listPuzzleProgress: async () => denied,
   savePuzzleProgress: async () => denied,
   clearPuzzleProgress: async () => denied,
+  listSavedScrambles: async () => denied,
+  createSavedScramble: async () => denied,
+  updateSavedScramble: async () => denied,
+  deleteSavedScramble: async () => denied,
 };
 
 function setHash(hash: string): void {
@@ -138,10 +142,13 @@ describe('sidebar navigation', () => {
 
   it('offers real links between section pages', async () => {
     render(<App />);
-    setHash('#/scramble');
+    setHash('#/puzzles');
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
+
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Random Scramble' }));
     await waitFor(() => expect(headingText()).toBe('A fresh scramble, on demand'));
 
-    fireEvent.click(screen.getByRole('link', { name: 'View Puzzles' }));
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'Puzzles' }));
     await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
 
     fireEvent.click(within(mainNav()).getByRole('link', { name: 'Home' }));
@@ -194,15 +201,18 @@ describe('interactive cube stage', () => {
     const stage = screen.getByRole('region', { name: 'Interactive cube stage' });
     expect(within(stage).getByRole('group', { name: '3D cube' })).toBeTruthy();
     expect(within(stage).getByRole('button', { name: 'Reset view' })).toBeTruthy();
-    expect(within(stage).getByRole('button', { name: 'Reset cube' })).toBeTruthy();
+    expect(within(stage).queryByRole('button', { name: 'Reset cube' })).toBeNull();
     expect(within(stage).getByText(/Drag a face to turn it/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Generate new scramble' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Solve cube' })).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Reset to original scramble' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
     // jsdom has no WebGL, so the panel shows a clear fallback and disables controls.
     await within(stage).findByText(/The 3D cube could not start/);
     expect(
       (within(stage).getByRole('button', { name: 'Reset view' }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-    expect(
-      (within(stage).getByRole('button', { name: 'Reset cube' }) as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 });

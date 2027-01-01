@@ -43,14 +43,18 @@ background or right-dragging. Own Design contains the sticker editor, live
 preview, validation, saved-design library and solving session. Puzzles
 contains the curated catalogue, difficulty filters, mini-net previews, the
 shared interactive cube, automatic solving, reset and (for registered
-sessions) saved progress with resume/discard choices.
+sessions) saved progress with resume/discard choices. Random Scramble generates
+a fresh 20-move scramble on demand in the shared cube, with manual and keyboard
+turns, the shared solver, reset to the exact original scramble and an explicit
+saved scramble library for registered sessions.
 
-Since there are no accounts yet (Phase 7), the app is a guest by default: Own
-Design is locked and guests cannot save puzzle progress, though they can
+Since accounts and sign-in are not available yet, the app is a guest by
+default: Own Design is locked, guests cannot save puzzle progress or random
+scrambles, and they can generate, turn, solve and reset random scrambles and
 browse, play, solve and reset puzzles. Unpackaged development runs can set
 `MAU_CUBE_DEV_ACCESS=registered` (or `administrator`, or `guest`) to inspect
-the registered experience locally, including saving and resuming puzzle
-progress; packaged builds ignore this override.
+the registered experience locally, including saving puzzle progress and random
+scrambles; packaged builds ignore this override.
 
 ## Build
 
@@ -148,6 +152,22 @@ environment; UI tests use jsdom through a file-level pragma.
   integration with stale-solution clearing, reset warning/restore, leave
   save/resume/discard, restore after remount, guest restrictions and the
   navigation guard.
+- `tests/scramble.test.ts` — random scramble generator: default 20-move
+  standard notation, deterministic seeded output, all moves and turn types,
+  no consecutive same-axis moves, short/long/constant-random lengths, invalid
+  length rejection, legality of generated facelets, engine reproducibility and
+  non-mutation of shared engine state.
+- `tests/scramble-store.test.ts` — migration 3 and `saved_scrambles`
+  repository/service: create/list/rename/delete, shared library limit,
+  validation of names, legality and notation consistency, guest `ACCESS_DENIED`,
+  storage unavailability and persistence across database file restarts without
+  touching saved designs.
+- `tests/scramble-ui.test.tsx` — jsdom UI tests with a stateful in-memory bridge
+  and fake 3D scene: guest generation, manual keyboard turn, real Kociemba
+  solver integration and stale-solution clearing, reset warning/cancel/restore
+  without generating a new scramble, explicit save, new scramble leaving saved
+  entries unchanged, open/rename/delete with confirmations, limit enforcement,
+  reopen after remount and guest restrictions.
 
 ## Configuration files
 

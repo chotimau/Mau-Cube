@@ -103,7 +103,7 @@ describe('session access', () => {
 describe('design database migration and repository', () => {
   it('creates the designs and design_progress tables in migration 1', () => {
     const manager = createManager();
-    expect(manager.getSchemaVersion()).toBe(2);
+    expect(manager.getSchemaVersion()).toBe(3);
     const tables = manager
       .getConnection()
       .getHandle()
@@ -113,6 +113,7 @@ describe('design database migration and repository', () => {
     expect(names).toContain('designs');
     expect(names).toContain('design_progress');
     expect(names).toContain('puzzle_progress');
+    expect(names).toContain('saved_scrambles');
     expect(names).toContain('schema_migrations');
   });
 

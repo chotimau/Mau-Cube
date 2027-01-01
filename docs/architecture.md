@@ -43,6 +43,7 @@ Channels registered so far:
 | `designs:list`, `designs:create`, `designs:update`, `designs:delete` | Saved-design library |
 | `designs:progress-get`, `designs:progress-save`, `designs:progress-clear` | Unfinished Own Design work |
 | `puzzles:progress-list`, `puzzles:progress-save`, `puzzles:progress-clear` | Per-puzzle progress for registered sessions |
+| `scrambles:list`, `scrambles:create`, `scrambles:update`, `scrambles:delete` | Saved random scramble library for registered sessions |
 
 The preload script runs sandboxed, so it cannot import shared modules at
 runtime. It repeats the channel names as literals and type-checks them against
@@ -78,6 +79,7 @@ mau-cube/
 │   ├── database/             SQLite connection, migrations, data access
 │   ├── engine/               Pure cube engine (faces, cubies, moves, state)
 │   ├── solver/               Kociemba solver integration (Phase 4)
+│   ├── scramble/             Pure random scramble generator (Phase 7)
 │   ├── features/             Feature modules (Phases 5–7)
 │   └── utils/                Shared utility functions
 ├── tests/                    Automated tests (Vitest)
@@ -88,8 +90,9 @@ mau-cube/
 ```
 
 `src/engine` holds the cube engine and cube validation (`src/engine/README.md`),
-and `src/solver` holds the Phase 4 Kociemba solver (`src/solver/README.md`).
-`src/features` contains renderer feature modules for Own Design, puzzles and
+`src/solver` holds the Phase 4 Kociemba solver (`src/solver/README.md`) and
+`src/scramble` holds the pure Phase 7 random scramble generator. `src/features`
+contains renderer feature modules for Own Design, puzzles, random scrambles and
 the shared solver hook; `src/utils` holds shared helpers.
 
 ## 3. Frontend build
@@ -115,8 +118,9 @@ the shared solver hook; `src/utils` holds shared helpers.
 - Each route has an `access` value (`everyone` or `administrator`). The Admin
   route is `administrator` and is shown with a Restricted badge and an access
   gate. Session access comes from the desktop process since Phase 5 (guest by
-  default until Phase 7 accounts exist); the interface gate is still metadata,
-  while the desktop service enforces Own Design permissions.
+  default because accounts and sign-in are not available yet); the interface
+  gate is still metadata, while desktop services enforce permissions for Own
+  Design, Puzzles progress and saved random scrambles.
 - `useAppStatus` reads app info and database status through the Phase 1 bridge
   and shows them in the sidebar footer. If the bridge is missing, the status
   shows as unavailable.
@@ -160,11 +164,10 @@ the shared solver hook; `src/utils` holds shared helpers.
   generator-based two-phase IDA*; `solver.ts` exposes `solveCube` (sync) and
   `solveCubeAsync` (yields to the event loop) with validation, limits,
   cancellation and verification on a clone of the input.
-- The Own Design solving session and the Puzzles solving session both call
+- The Own Design, Puzzles and Random Scramble solving sessions all call
   `solveCubeAsync` from `src/solver` through the shared renderer hook
   `src/renderer/src/features/cube/useCubeSolver.ts` and shared
-  `components/cube/SolutionPanel.tsx`. There is no second solver. Random
-  Scramble will call the same module in a later phase.
+  `components/cube/SolutionPanel.tsx`. There is no second solver.
 
 ## 6. Own Design (Phase 5)
 
@@ -241,11 +244,45 @@ the shared solver hook; `src/utils` holds shared helpers.
   the existing six-colour mini net from facelets. The original scrambled
   configuration is previewed.
 
-## 8. Database
+## 8. Random Scramble (Phase 7)
+
+- **Generator:** `src/scramble/generator.ts` is a pure module that picks a
+  random sequence of standard moves (`U D L R F B` with plain, `'` and `2`
+  turns), avoids two consecutive moves on the same axis, and applies the moves
+  to a solved cube with the existing Phase 3 engine. The default length is 20
+  moves (maximum 100); `random` and `length` are injectable for tests. It
+  returns `{ moves, notation, facelets }`; the facelets are always a legally
+  reachable state and the notation reproduces them exactly. No difficulty
+  classification or filtering is applied.
+- **Session model:** `src/renderer/src/features/scramble/scrambleSession.ts`
+  keeps an immutable original generated state and notation in the active
+  session, plus the current cube and move history. Manual and keyboard turns,
+  view rotation and solving change only the current state. Resetting restores
+  the exact original state and notation and never generates a new scramble.
+  Generating a new scramble replaces only the active unsaved session.
+- **Saved scrambles:** `src/services/scrambleService.ts` runs in the desktop
+  process and enforces registered access, name rules, the saved-design library
+  limit (12 by default, configurable) and configuration validity. It checks
+  that facelets pass `validateFacelets` and that applying the stored notation
+  to a solved cube produces those exact facelets. `SavedScramble` stores only
+  the name, notation, the exact original 54-character facelets and timestamps;
+  cube state is derived with the engine.
+- **Storage:** migration 3 creates `saved_scrambles`; `ScrambleRepository`
+  owns the SQL and enforces the library limit inside a transaction.
+  `scrambles:list`, `scrambles:create`, `scrambles:update` and
+  `scrambles:delete` are exposed through the preload bridge.
+- **Renderer:** `pages/ScramblePage.tsx` and `styles/scramble.css` reuse
+  `CubePanel`, `useCubeSolver`, `SolutionPanel`, `CubeMiniNet`, `Dialog` and
+  the generalized `DesignLibrary`. Registered sessions have `Scramble` and
+  `Saved scrambles (N)` tabs, explicit naming and saving, and the same
+  open/rename/delete conventions as Own Design. Saving after manual moves always
+  stores the original generated configuration, not the manual moves.
+
+## 9. Database
 
 See [database.md](./database.md). Only the desktop process opens SQLite.
 The frontend never receives the connection object.
 
-## 9. Decisions and rationale
+## 10. Decisions and rationale
 
 See [decisions.md](./decisions.md).
