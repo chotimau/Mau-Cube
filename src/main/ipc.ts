@@ -3,6 +3,7 @@ import { app, ipcMain } from 'electron';
 import type { DatabaseManager } from '../database';
 import { DesignService } from '../services/designService';
 import { PuzzleService } from '../services/puzzleService';
+import { ScrambleService } from '../services/scrambleService';
 import { resolveSessionAccess } from '../services/sessionService';
 import { buildAppInfo, getDatabaseStatus } from '../services/systemService';
 import type { AccountAccess } from '../shared/access';
@@ -14,14 +15,22 @@ export interface IpcDependencies {
   getAccess?: () => AccountAccess;
   /** Saved-design capacity. Defaults to DESIGN_LIBRARY_LIMIT (12). */
   designLimit?: number;
+  /** Saved-scramble capacity. Defaults to SCRAMBLE_LIBRARY_LIMIT (12). */
+  scrambleLimit?: number;
 }
 
 /** Register the small, explicit set of channels the frontend may call. */
-export function registerIpcHandlers({ database, getAccess, designLimit }: IpcDependencies): void {
+export function registerIpcHandlers({
+  database,
+  getAccess,
+  designLimit,
+  scrambleLimit,
+}: IpcDependencies): void {
   const access =
     getAccess ?? (() => resolveSessionAccess({ isPackaged: app.isPackaged, env: process.env }));
   const designs = new DesignService(database, access, { limit: designLimit });
   const puzzles = new PuzzleService(database, access);
+  const scrambles = new ScrambleService(database, access, { limit: scrambleLimit });
 
   ipcMain.handle(IpcChannel.GetAppInfo, () =>
     buildAppInfo(app.getName(), app.getVersion(), process.platform),
@@ -57,5 +66,19 @@ export function registerIpcHandlers({ database, getAccess, designLimit }: IpcDep
 
   ipcMain.handle(IpcChannel.ClearPuzzleProgress, (_event, puzzleId: unknown) =>
     puzzles.clearPuzzleProgress(puzzleId),
+  );
+
+  ipcMain.handle(IpcChannel.ListSavedScrambles, () => scrambles.listSavedScrambles());
+
+  ipcMain.handle(IpcChannel.CreateSavedScramble, (_event, input: unknown) =>
+    scrambles.createSavedScramble(input),
+  );
+
+  ipcMain.handle(IpcChannel.UpdateSavedScramble, (_event, id: unknown, input: unknown) =>
+    scrambles.updateSavedScramble(id, input),
+  );
+
+  ipcMain.handle(IpcChannel.DeleteSavedScramble, (_event, id: unknown) =>
+    scrambles.deleteSavedScramble(id),
   );
 }

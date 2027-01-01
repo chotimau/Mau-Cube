@@ -482,7 +482,7 @@ export function PuzzlesPage({ access }: PuzzlesPageProps) {
             {!registered && (
               <p className="design-hint">
                 Guest session: puzzle progress is not saved. Leaving an unfinished puzzle ends this
-                session. Accounts and sign-in arrive in Phase 7.
+                session. Accounts and sign-in are not available yet.
               </p>
             )}
 
@@ -530,7 +530,7 @@ export function PuzzlesPage({ access }: PuzzlesPageProps) {
             {!registered && (
               <p className="puzzle-guest-note">
                 Playing as a guest. You can browse, solve and ask for solutions. Unfinished progress
-                cannot be saved until accounts arrive in Phase 7.
+                cannot be saved until accounts and sign-in are available.
               </p>
             )}
           </div>
@@ -674,7 +674,7 @@ export function PuzzlesPage({ access }: PuzzlesPageProps) {
               be saved. Leaving ends this session and the puzzle opens again from its original
               scramble.
             </p>
-            <p>Accounts and sign-in arrive in Phase 7.</p>
+            <p>Accounts and sign-in are not available yet.</p>
           </>
         )}
       </Dialog>

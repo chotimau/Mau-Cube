@@ -59,7 +59,7 @@ afterEach(() => {
 describe('puzzle progress migration and repository', () => {
   it('creates the puzzle_progress table in migration 2', () => {
     const manager = createManager();
-    expect(manager.getSchemaVersion()).toBe(2);
+    expect(manager.getSchemaVersion()).toBe(3);
     const tables = manager
       .getConnection()
       .getHandle()

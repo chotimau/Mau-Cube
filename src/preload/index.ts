@@ -1,6 +1,12 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-import type { CreateDesignInput, MauCubeApi, UpdateDesignInput } from '../shared/api';
+import type {
+  CreateDesignInput,
+  CreateSavedScrambleInput,
+  MauCubeApi,
+  UpdateDesignInput,
+  UpdateSavedScrambleInput,
+} from '../shared/api';
 import type { DesignDraft } from '../shared/designs';
 import type { PuzzleProgressDraft } from '../shared/puzzles';
 import type { IpcChannelName } from '../shared/ipc';
@@ -21,6 +27,10 @@ const CHANNEL_CLEAR_DESIGN_PROGRESS: IpcChannelName = 'designs:progress-clear';
 const CHANNEL_LIST_PUZZLE_PROGRESS: IpcChannelName = 'puzzles:progress-list';
 const CHANNEL_SAVE_PUZZLE_PROGRESS: IpcChannelName = 'puzzles:progress-save';
 const CHANNEL_CLEAR_PUZZLE_PROGRESS: IpcChannelName = 'puzzles:progress-clear';
+const CHANNEL_LIST_SAVED_SCRAMBLES: IpcChannelName = 'scrambles:list';
+const CHANNEL_CREATE_SAVED_SCRAMBLE: IpcChannelName = 'scrambles:create';
+const CHANNEL_UPDATE_SAVED_SCRAMBLE: IpcChannelName = 'scrambles:update';
+const CHANNEL_DELETE_SAVED_SCRAMBLE: IpcChannelName = 'scrambles:delete';
 
 const api: MauCubeApi = {
   getAppInfo: () => ipcRenderer.invoke(CHANNEL_GET_APP_INFO),
@@ -43,6 +53,13 @@ const api: MauCubeApi = {
     ipcRenderer.invoke(CHANNEL_SAVE_PUZZLE_PROGRESS, draft),
   clearPuzzleProgress: (puzzleId: string) =>
     ipcRenderer.invoke(CHANNEL_CLEAR_PUZZLE_PROGRESS, puzzleId),
+
+  listSavedScrambles: () => ipcRenderer.invoke(CHANNEL_LIST_SAVED_SCRAMBLES),
+  createSavedScramble: (input: CreateSavedScrambleInput) =>
+    ipcRenderer.invoke(CHANNEL_CREATE_SAVED_SCRAMBLE, input),
+  updateSavedScramble: (id: number, input: UpdateSavedScrambleInput) =>
+    ipcRenderer.invoke(CHANNEL_UPDATE_SAVED_SCRAMBLE, id, input),
+  deleteSavedScramble: (id: number) => ipcRenderer.invoke(CHANNEL_DELETE_SAVED_SCRAMBLE, id),
 };
 
 contextBridge.exposeInMainWorld('mauCube', api);

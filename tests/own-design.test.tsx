@@ -128,7 +128,7 @@ function createBackend(options: BackendOptions = {}) {
 
   const bridge: MauCubeApi = {
     getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
-    getDatabaseStatus: async () => ({ ready: true, schemaVersion: 2 }),
+    getDatabaseStatus: async () => ({ ready: true, schemaVersion: 3 }),
     getSessionAccess: async () => access,
     listDesigns: async () => {
       calls.listDesigns += 1;
@@ -262,6 +262,10 @@ function createBackend(options: BackendOptions = {}) {
     listPuzzleProgress: async () => denied,
     savePuzzleProgress: async () => denied,
     clearPuzzleProgress: async () => denied,
+    listSavedScrambles: async () => denied,
+    createSavedScramble: async () => denied,
+    updateSavedScramble: async () => denied,
+    deleteSavedScramble: async () => denied,
   };
 
   return {
@@ -339,7 +343,7 @@ describe('guest access', () => {
     showApp();
 
     await screen.findByText('Registration is required for Own Design');
-    expect(screen.getByText(/Accounts and sign-in arrive in Phase 7/)).toBeTruthy();
+    expect(screen.getByText(/Accounts and sign-in are not available yet/)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Colour the stickers' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save design' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Continue to cube' })).toBeNull();

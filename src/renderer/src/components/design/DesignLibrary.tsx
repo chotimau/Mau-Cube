@@ -14,18 +14,28 @@ function formatUpdatedAt(iso: string): string {
   })}, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
-interface DesignLibraryProps {
-  designs: readonly SavedDesign[];
+interface DesignLibraryProps<T extends SavedDesign = SavedDesign> {
+  designs: readonly T[];
   limit: number;
   loading: boolean;
-  onNewDesign: () => void;
-  onOpen: (design: SavedDesign) => void;
-  onRename: (design: SavedDesign) => void;
-  onDelete: (design: SavedDesign) => void;
+  onNewDesign?: () => void;
+  onOpen: (design: T) => void;
+  onRename: (design: T) => void;
+  onDelete: (design: T) => void;
+  ariaLabel?: string;
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  newLabel?: string;
+  emptyText?: string;
 }
 
-/** Saved design library: view, open, rename and delete entries. */
-export function DesignLibrary({
+/**
+ * Saved-configuration library: view, open, rename and delete entries.
+ * Own Design and saved Random Scrambles share this component with their own
+ * wording.
+ */
+export function DesignLibrary<T extends SavedDesign = SavedDesign>({
   designs,
   limit,
   loading,
@@ -33,41 +43,46 @@ export function DesignLibrary({
   onOpen,
   onRename,
   onDelete,
-}: DesignLibraryProps) {
+  ariaLabel = 'Saved designs',
+  eyebrow = 'Saved design library',
+  heading = 'Your saved designs',
+  description,
+  newLabel = 'New design',
+  emptyText = 'No saved designs yet. Open the Design editor, finish a valid cube, name it and choose Save design.',
+}: DesignLibraryProps<T>) {
   const full = designs.length >= limit;
 
   return (
-    <section className="design-library-panel" aria-label="Saved designs">
+    <section className="design-library-panel" aria-label={ariaLabel}>
       <div className="design-library__head">
         <div>
-          <p className="design-controls__label">Saved design library</p>
-          <h2 className="design-library__title">Your saved designs</h2>
+          <p className="design-controls__label">{eyebrow}</p>
+          <h2 className="design-library__title">{heading}</h2>
           <p className="design-hint">
-            {designs.length} of {limit} saved designs used. The library holds complete, valid
-            designs only; unfinished work is kept separately in the editor.
+            {description ??
+              `${designs.length} of ${limit} saved designs used. The library holds complete, valid designs only; unfinished work is kept separately in the editor.`}
           </p>
         </div>
-        <Button variant="primary" onClick={onNewDesign}>
-          New design
-        </Button>
+        {onNewDesign && (
+          <Button variant="primary" onClick={onNewDesign}>
+            {newLabel}
+          </Button>
+        )}
       </div>
 
       {full && (
         <p className="design-warning" role="status">
-          Library full ({designs.length} of {limit}). Delete a saved design before saving a new one.
+          Library full ({designs.length} of {limit}). Delete a saved item before saving a new one.
           Nothing was deleted automatically.
         </p>
       )}
 
       {loading ? (
         <p className="design-hint" role="status">
-          Loading saved designs…
+          Loading saved items…
         </p>
       ) : designs.length === 0 ? (
-        <p className="design-empty">
-          No saved designs yet. Open the Design editor, finish a valid cube, name it and choose Save
-          design.
-        </p>
+        <p className="design-empty">{emptyText}</p>
       ) : (
         <ul className="design-library">
           {designs.map((design) => (

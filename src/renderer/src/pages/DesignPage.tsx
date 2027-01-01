@@ -79,8 +79,8 @@ function GuestGate() {
         design editor, saved designs and progress saving are not available.
       </p>
       <p className="panel__text">
-        Accounts and sign-in arrive in Phase 7. You can still use the interactive cube on the other
-        section pages.
+        Accounts and sign-in are not available yet. You can still use the interactive cube on the
+        other section pages.
       </p>
       <div className="panel__actions">
         <Button href={hashForRoute('home')} variant="primary" icon="home">

@@ -16,7 +16,11 @@ export type IpcChannelName =
   | 'designs:progress-clear'
   | 'puzzles:progress-list'
   | 'puzzles:progress-save'
-  | 'puzzles:progress-clear';
+  | 'puzzles:progress-clear'
+  | 'scrambles:list'
+  | 'scrambles:create'
+  | 'scrambles:update'
+  | 'scrambles:delete';
 
 export const IpcChannel = {
   GetAppInfo: 'app:get-info',
@@ -32,4 +36,8 @@ export const IpcChannel = {
   ListPuzzleProgress: 'puzzles:progress-list',
   SavePuzzleProgress: 'puzzles:progress-save',
   ClearPuzzleProgress: 'puzzles:progress-clear',
+  ListSavedScrambles: 'scrambles:list',
+  CreateSavedScramble: 'scrambles:create',
+  UpdateSavedScramble: 'scrambles:update',
+  DeleteSavedScramble: 'scrambles:delete',
 } as const satisfies Record<string, IpcChannelName>;

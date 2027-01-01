@@ -17,9 +17,10 @@ export interface Migration {
  *
  * Phase 5 adds saved Own Design configurations and separate unfinished design
  * progress. Phase 6 adds saved Puzzles progress, keyed by the stable puzzle id
- * from the static catalogue. Original puzzle definitions are not stored in the
- * database. Tables for accounts, scrambles and preferences are added in their
- * phases when their requirements are finalised.
+ * from the static catalogue. Phase 7 adds explicitly saved random scrambles.
+ * Original puzzle definitions are not stored in the database. Tables for
+ * accounts and preferences are added in their phases when their requirements
+ * are finalised.
  */
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -61,6 +62,26 @@ export const MIGRATIONS: readonly Migration[] = [
           current_facelets TEXT NOT NULL,
           moves TEXT NOT NULL,
           completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+  },
+  {
+    version: 3,
+    name: 'create_saved_scrambles',
+    up: (db) => {
+      // Explicitly saved random scrambles. The original generated configuration
+      // is stored as facelets together with the reproducible notation that
+      // produced it; cube state is derived with the engine. Kept separate from
+      // saved Own Design configurations and puzzle progress.
+      db.exec(`
+        CREATE TABLE saved_scrambles (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          scramble TEXT NOT NULL,
+          facelets TEXT NOT NULL,
+          created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         );
       `);
