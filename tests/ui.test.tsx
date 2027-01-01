@@ -5,9 +5,22 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/renderer/src/App';
 import type { MauCubeApi } from '../src/shared/api';
 
+const denied = {
+  ok: false as const,
+  error: { code: 'ACCESS_DENIED' as const, message: 'Own Design needs a registered account.' },
+};
+
 const bridge: MauCubeApi = {
   getAppInfo: async () => ({ name: 'Mau Cube', version: '0.1.0', platform: 'win32' }),
-  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 0 }),
+  getDatabaseStatus: async () => ({ ready: true, schemaVersion: 1 }),
+  getSessionAccess: async () => 'guest',
+  listDesigns: async () => ({ ok: true, value: { designs: [], limit: 12 } }),
+  createDesign: async () => denied,
+  updateDesign: async () => denied,
+  deleteDesign: async () => denied,
+  getDesignProgress: async () => denied,
+  saveDesignProgress: async () => denied,
+  clearDesignProgress: async () => denied,
 };
 
 function setHash(hash: string): void {
@@ -89,7 +102,7 @@ describe('sidebar navigation', () => {
     expect(
       within(mainNav()).getByRole('link', { name: 'Home' }).getAttribute('aria-current'),
     ).toBeNull();
-    expect(screen.getByText('Planned for Phase 5')).toBeTruthy();
+    await screen.findByText('Registration is required for Own Design');
 
     fireEvent.click(within(mainNav()).getByRole('link', { name: 'Puzzles' }));
     await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
@@ -173,8 +186,8 @@ describe('admin navigation', () => {
 describe('interactive cube stage', () => {
   it('shows the cube panel with controls on each section page', async () => {
     render(<App />);
-    setHash('#/design');
-    await waitFor(() => expect(headingText()).toBe('Create a cube from your own colours'));
+    setHash('#/puzzles');
+    await waitFor(() => expect(headingText()).toBe('Pick a puzzle by difficulty'));
 
     const stage = screen.getByRole('region', { name: 'Interactive cube stage' });
     expect(within(stage).getByRole('group', { name: '3D cube' })).toBeTruthy();

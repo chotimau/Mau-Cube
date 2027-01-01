@@ -1,4 +1,4 @@
-# Mau Cube — Technical Decisions (Phases 1–4)
+# Mau Cube — Technical Decisions (Phases 1–5)
 
 This file records important technical decisions and their reasons.
 Open decisions from the Master Specification (Section 16) stay open; they are
@@ -183,6 +183,30 @@ Every successful solution is applied to a clone of the validated cube using
 the engine's own move functions and checked with `isSolved`. A mismatch
 returns `INTERNAL_VERIFICATION_FAILED`. The input state is never changed.
 
+## D22. Shared access contract with a development override (Phase 5)
+
+`src/shared/access.ts` defines the three access levels and
+`canUseRegisteredFeatures`. The desktop process resolves the session level in
+`sessionService.ts`: packaged builds always return `guest`; unpackaged builds
+return `guest` unless `MAU_CUBE_DEV_ACCESS` names `registered`, `administrator`
+or `guest`. This lets Phase 5 be inspected without inventing accounts before
+Phase 7. The level is exposed through `session:get-access`, but permissions are
+enforced in `DesignService` on the desktop side, not in the interface. Phase 7
+replaces the resolver with the real account session and keeps the same service
+checks.
+
+## D23. Own Design storage: facelets only, progress kept separate (Phase 5)
+
+Saved designs store only their 54-character facelet string and derive cube
+state when opened. Unfinished work uses one separate `design_progress` row
+that is replaced on each change; it is never listed as a saved design. The
+renderer only saves a draft once it contains real work (stickers, a name or a
+saved-design reference), so discarding clears progress and a blank editor does
+not later appear as "restored" work. Library capacity comes from
+`DESIGN_LIBRARY_LIMIT` (12) and is configurable through the design service; a
+new design is refused with a clear message when full and never overwrites an
+existing entry. Editing an opened saved design updates the same id.
+
 ## Open decisions (from Master Specification Section 16)
 
 None of these are finally decided in Phase 1. Phase 2 proposes values for
@@ -190,9 +214,10 @@ colour HEX values and typography in `docs/phase-2-report.md`; they need
 approval. Phase 3 proposes mouse gestures and keyboard mappings in
 `docs/phase-3-report.md`; they also need approval. Phase 4 proposes solver
 defaults and the HTM move-count convention in `docs/phase-4-report.md`; they
-also need approval.
+also need approval. Phase 5 implements a configurable library limit with 12 as
+the initial default; the final value is still open.
 
-- Saved-design limit (10 or 12)
+- Saved-design limit (12 is the Phase 5 default; still open)
 - Final colour HEX values
 - Typography
 - Mouse gestures

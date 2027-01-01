@@ -33,12 +33,15 @@ Channels are declared in `src/shared/ipc.ts`. The preload script maps each
 function of `MauCubeApi` (`src/shared/api.ts`) to one `ipcRenderer.invoke`
 channel. Handlers are registered in one place: `src/main/ipc.ts`.
 
-Phase 1 exposes only two channels:
+Channels registered so far:
 
 | Channel | Purpose |
 |---|---|
 | `app:get-info` | Application name, version and platform |
 | `database:get-status` | Database ready flag and schema version |
+| `session:get-access` | Current session access level (`guest`, `registered`, `administrator`) |
+| `designs:list`, `designs:create`, `designs:update`, `designs:delete` | Saved-design library |
+| `designs:progress-get`, `designs:progress-save`, `designs:progress-clear` | Unfinished Own Design work |
 
 The preload script runs sandboxed, so it cannot import shared modules at
 runtime. It repeats the channel names as literals and type-checks them against
@@ -95,8 +98,8 @@ in later phases.
 - In development, Vite serves the frontend at `http://127.0.0.1:5173`.
   Electron loads that URL when `MAU_CUBE_DEV_SERVER_URL` is set and the app is
   not packaged.
-- Three.js is installed as a dependency but is not used yet. It is reserved
-  for the cube visualisation in Phase 3.
+- Three.js renders the shared cube and the Own Design preview; its production
+  bundle includes the solver module used by the Own Design solving session.
 
 ### Interface and navigation (Phase 2)
 
@@ -110,10 +113,9 @@ in later phases.
   colour, font, spacing and radius value; the other files use the variables.
 - Each route has an `access` value (`everyone` or `administrator`). The Admin
   route is `administrator` and is shown with a Restricted badge and an access
-  gate. The session access level is fixed to `guest` in
-  `navigation/accountAccess.ts`. This is interface metadata only: Phase 7 must
-  supply the real access level from the desktop process and enforce permissions
-  there.
+  gate. Session access comes from the desktop process since Phase 5 (guest by
+  default until Phase 7 accounts exist); the interface gate is still metadata,
+  while the desktop service enforces Own Design permissions.
 - `useAppStatus` reads app info and database status through the Phase 1 bridge
   and shows them in the sidebar footer. If the bridge is missing, the status
   shows as unavailable.
@@ -157,14 +159,47 @@ in later phases.
   generator-based two-phase IDA*; `solver.ts` exposes `solveCube` (sync) and
   `solveCubeAsync` (yields to the event loop) with validation, limits,
   cancellation and verification on a clone of the input.
-- The solver is not connected to the interface in Phase 4. Future features
-  (Own Design, Puzzles, Random Scramble) call it from `src/solver`.
+- The Own Design solving session calls `solveCubeAsync` from `src/solver`.
+  Puzzles and Random Scramble will call the same module in later phases.
 
-## 6. Database
+## 6. Own Design (Phase 5)
+
+- **Access:** `src/services/sessionService.ts` resolves the session access in the
+  desktop process. Unpackaged builds can set `MAU_CUBE_DEV_ACCESS` to
+  `registered`, `administrator` or `guest`; packaged builds and the default
+  are `guest` until Phase 7 accounts exist. `DesignService` checks access for
+  every library and progress operation, so guests are denied in application
+  logic, not only in the interface. `useSessionAccess` reads the access level
+  through `session:get-access`.
+- **Design contracts:** `src/shared/designs.ts` holds the 54-sticker draft
+  shape, the saved-design shape, the name limits and the default library limit
+  (`DESIGN_LIBRARY_LIMIT = 12`, configurable through the design service and
+  exposed to the interface with the library).
+- **Business logic:** `src/services/designService.ts` checks access, names,
+  library capacity and design validity. It validates saved facelets with the
+  Phase 4 `validateFacelets` function; it does not duplicate cube validation.
+  Progress is stored separately from saved designs.
+- **Storage:** migration 1 creates `designs` (name, 54-character facelets,
+  timestamps) and the single-row `design_progress` table. Repositories live in
+  `src/database/repositories/designRepository.ts`.
+- **Renderer:** `src/renderer/src/features/design/` holds pure draft, validation
+  and session helpers plus the bridge wrapper `designApi.ts`.
+  `pages/DesignPage.tsx` and `components/design/` provide the face editor, the
+  unfolded cube net, six-colour palette, validation summary, saved-design
+  library, unfinished progress restore and the shared-cube solving session.
+  Editing during a session opens a dialog with Option A (return to original
+  design) and Option B (use current cube state).
+- **3D preview:** `CubePanel` accepts `displayFacelets`, `allowFaceTurns` and
+  `showResetCube`. In preview mode the scene shows partial stickers through
+  `CubeModel.updateDisplayFacelets` (with the `--cube-empty` token), all drags
+  rotate the view, and face turns and queueing are disabled so the preview
+  cannot overwrite the design.
+
+## 7. Database
 
 See [database.md](./database.md). Only the desktop process opens SQLite.
 The frontend never receives the connection object.
 
-## 7. Decisions and rationale
+## 8. Decisions and rationale
 
 See [decisions.md](./decisions.md).

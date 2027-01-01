@@ -6,7 +6,6 @@ import {
 } from '../../../../engine';
 import {
   DESIGN_FACE_ORDER,
-  DESIGN_MOVABLE_STICKER_COUNT,
   DESIGN_STICKER_COUNT,
   centreStickerIndex,
   type DesignDraft,
@@ -48,8 +47,6 @@ export const COLOUR_OPTIONS: readonly ColourOption[] = DESIGN_FACE_ORDER.map((fa
   colour: FACE_COLOURS[face],
   label: FACE_COLOURS[face].charAt(0).toUpperCase() + FACE_COLOURS[face].slice(1),
 }));
-
-export const TOTAL_MOVABLE_STICKERS = DESIGN_MOVABLE_STICKER_COUNT;
 
 /** Blank design: fixed centres hold their face colour; all other stickers are empty. */
 export function createBlankStickers(): DraftSticker[] {
@@ -131,10 +128,6 @@ export function fillWithSolvedColours(draft: DesignDraft): DesignDraft {
   return { ...draft, stickers: [...SOLVED_FACELETS] as DraftSticker[] };
 }
 
-export function hasAnySticker(stickers: readonly DraftSticker[]): boolean {
-  return stickers.some((sticker, index) => !isCentreSticker(index) && sticker !== null);
-}
-
 export function assignedMovableCount(stickers: readonly DraftSticker[]): number {
   let count = 0;
   for (let index = 0; index < stickers.length; index += 1) {
@@ -143,6 +136,15 @@ export function assignedMovableCount(stickers: readonly DraftSticker[]): number 
     }
   }
   return count;
+}
+
+/** True when the draft holds actual design work worth keeping as unfinished progress. */
+export function hasDraftWork(draft: DesignDraft): boolean {
+  return (
+    draft.designId !== null ||
+    draft.name.trim().length > 0 ||
+    assignedMovableCount(draft.stickers) > 0
+  );
 }
 
 /** Counts every assigned sticker of each colour, including fixed centres. */

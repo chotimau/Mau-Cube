@@ -3,12 +3,21 @@
 Interactive Rubik's Cube desktop application for solving, experimenting and learning.
 Mau Cube follows the *Mau Cube — Master Project Specification* (v1.0) in this repository.
 
-**Status:** Phase 4 — Kociemba Two-Phase Solver. The application has a
-working desktop shell, persistent sidebar navigation, a pure TypeScript cube
-engine, an interactive 3D cube on the section pages, cube validation and a
-Kociemba Two-Phase solving engine (`src/solver/`). Solver controls in the
-interface, Own Design tools, puzzles, scramble generation, accounts and saved
-items are built in later phases.
+**Status:** Phase 5 — Own Design. The application has a working desktop shell,
+persistent sidebar navigation, a pure TypeScript cube engine, an interactive
+3D cube on the section pages, cube validation, a Kociemba Two-Phase solver and
+the Own Design workspace: face and unfolded-net sticker entry, live 3D
+preview, validation feedback, a saved-design library (default limit 12),
+automatic unfinished-work persistence and a solving session in the shared
+cube. Accounts, puzzles, scramble generation and Admin tools are built in
+later phases.
+
+**Access in Phase 5:** accounts and sign-in arrive in Phase 7, so the app runs
+as a guest by default and Own Design stays locked with a clear explanation.
+For local inspection of the registered experience, the unpackaged build (for
+example `npm run dev` or `npm start`) accepts
+`MAU_CUBE_DEV_ACCESS=registered`, `administrator` or `guest`; packaged builds
+ignore this variable and always start as guest.
 
 ## Technology
 
@@ -66,6 +75,8 @@ npm run lint
   cube engine, 3D cube, controls, tests and screenshots
 - [docs/phase-4-report.md](docs/phase-4-report.md) — Phase 4 completion report,
   cube validation, Kociemba Two-Phase solver, tables, tests and measurements
+- [docs/phase-5-report.md](docs/phase-5-report.md) — Phase 5 implementation
+  audit: Own Design requirements, corrections, tests, build and screenshots
 - [Mau Cube — Master Project Specification.md](Mau%20Cube%20%E2%80%94%20Master%20Project%20Specification.md)
   — authoritative specification
 

@@ -17,6 +17,7 @@ import {
   draftFromSavedDesign,
   faceletStringForDraft,
   fillWithSolvedColours,
+  hasDraftWork,
 } from '../src/renderer/src/features/design/designDraft';
 import {
   createSolveSession,
@@ -32,7 +33,14 @@ describe('design draft helpers', () => {
   it('starts blank with fixed centres and every other sticker empty', () => {
     const draft = createBlankDraft();
     expect(draft.stickers).toHaveLength(54);
-    expect(draft.stickers.filter((sticker) => sticker !== null)).toEqual(['U', 'R', 'F', 'D', 'L', 'B']);
+    expect(draft.stickers.filter((sticker) => sticker !== null)).toEqual([
+      'U',
+      'R',
+      'F',
+      'D',
+      'L',
+      'B',
+    ]);
     expect(draft.stickers[4]).toBe('U');
     expect(draft.stickers[13]).toBe('R');
     expect(draft.stickers[22]).toBe('F');
@@ -41,6 +49,9 @@ describe('design draft helpers', () => {
     expect(draft.stickers[49]).toBe('B');
     expect(draft.designId).toBeNull();
     expect(DESIGN_LIBRARY_LIMIT).toBe(12);
+    expect(hasDraftWork(draft)).toBe(false);
+    expect(hasDraftWork(assignSticker(draft, 0, 'R'))).toBe(true);
+    expect(hasDraftWork({ ...draft, name: 'Work in progress' })).toBe(true);
   });
 
   it('assigns colours to stickers and ignores centre stickers', () => {
@@ -78,7 +89,12 @@ describe('design draft helpers', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-02T00:00:00.000Z',
     };
-    const previous = { ...createBlankDraft(), entryMode: 'face' as const, activeFace: 'F' as FaceLetter, selectedColour: 'L' as FaceLetter };
+    const previous = {
+      ...createBlankDraft(),
+      entryMode: 'face' as const,
+      activeFace: 'F' as FaceLetter,
+      selectedColour: 'L' as FaceLetter,
+    };
     const draft = draftFromSavedDesign(design, previous);
     expect(draft.designId).toBe(4);
     expect(draft.name).toBe('Pattern');
@@ -103,7 +119,10 @@ describe('design validation integration', () => {
 
   it('accepts a complete legal design and returns the cube state', () => {
     const scrambled = applyAlgorithm(createSolvedCube(), "R U R' F2 D");
-    const draft = { ...createBlankDraft(), stickers: [...serializeCube(scrambled)] as FaceLetter[] };
+    const draft = {
+      ...createBlankDraft(),
+      stickers: [...serializeCube(scrambled)] as FaceLetter[],
+    };
     const validation = validateDraft(draft);
     expect(validation.status).toBe('valid');
     if (validation.status === 'valid') {
@@ -138,8 +157,7 @@ describe('design validation integration', () => {
     expect(validation.status).toBe('invalid');
     if (validation.status === 'invalid') {
       const pieces = validation.issues.filter(
-        (issue) =>
-          issue.code === 'INVALID_CORNER_PIECES' || issue.code === 'INVALID_EDGE_PIECES',
+        (issue) => issue.code === 'INVALID_CORNER_PIECES' || issue.code === 'INVALID_EDGE_PIECES',
       );
       expect(pieces.length).toBeGreaterThan(0);
       expect(validation.highlightStickers.length).toBeGreaterThan(0);

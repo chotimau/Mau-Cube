@@ -28,7 +28,7 @@ describe('system service', () => {
   it('reports the database as ready after initialisation', () => {
     const manager = new DatabaseManager();
     manager.initialize(':memory:');
-    expect(getDatabaseStatus(manager)).toEqual({ ready: true, schemaVersion: 0 });
+    expect(getDatabaseStatus(manager)).toEqual({ ready: true, schemaVersion: 1 });
     manager.close();
   });
 });

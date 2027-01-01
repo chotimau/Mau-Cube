@@ -1,6 +1,7 @@
 # Mau Cube — Database Foundation
 
-Phase 1 establishes the SQLite foundation. It does not define domain tables yet.
+Phase 1 establishes the SQLite foundation. Phase 5 adds the first domain
+tables for Own Design. Other domain tables arrive in their phases.
 
 ## Engine
 
@@ -57,9 +58,29 @@ The frontend shows the database as not available.
 - A failed migration rolls back; the database stays at the previous version.
 - Already applied migrations are skipped.
 
-The list `MIGRATIONS` is empty in Phase 1. Domain tables for accounts, designs,
-scrambles, puzzle progress and preferences are added in their phases, once the
-requirements are finalised.
+Applied migrations:
+
+- **1 — `create_designs`** (`src/database/migrations.ts`):
+  - `designs(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+    facelets TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`.
+    Saved designs store only the 54-character facelet string; cube state is
+    derived. There is no unique name constraint: every new design is a new
+    entry, so saving never overwrites another design.
+  - `design_progress(id INTEGER PRIMARY KEY CHECK (id = 1), stickers TEXT NOT
+    NULL, entry_mode TEXT NOT NULL, active_face TEXT NOT NULL,
+    selected_colour TEXT NOT NULL, design_id INTEGER REFERENCES designs(id) ON
+    DELETE SET NULL, name TEXT NOT NULL, updated_at TEXT NOT NULL)`. A single
+    row holds the newest unfinished draft (stickers as a JSON array), kept
+    apart from the saved-design library. Deleting a saved design clears only
+    the draft reference.
+- Repositories in `src/database/repositories/designRepository.ts` own the SQL:
+  `DesignRepository` lists newest-updated first, counts, creates inside a
+  transaction that enforces the configured library limit, updates one entry
+  and removes one entry; `DesignProgressRepository` reads, upserts and clears
+  the single progress row. Corrupt progress JSON is treated as no progress.
+
+Domain tables for accounts, scrambles, puzzle progress and preferences are
+added in their phases, once the requirements are finalised.
 
 To add a migration, append an entry with the next version number. Never edit
 a migration that has been released.

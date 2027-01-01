@@ -9,11 +9,7 @@ import {
   DesignRepository,
   resolveDatabasePath,
 } from '../src/database';
-import {
-  applyAlgorithm,
-  createSolvedCube,
-  serializeCube,
-} from '../src/engine';
+import { applyAlgorithm, createSolvedCube, serializeCube } from '../src/engine';
 import {
   assignSticker,
   createBlankDraft,
@@ -22,11 +18,7 @@ import {
 import { DesignService } from '../src/services/designService';
 import { resolveSessionAccess } from '../src/services/sessionService';
 import type { AccountAccess } from '../src/shared/access';
-import {
-  DESIGN_LIBRARY_LIMIT,
-  type DesignDraft,
-  type SavedDesign,
-} from '../src/shared/designs';
+import { DESIGN_LIBRARY_LIMIT, type DesignDraft, type SavedDesign } from '../src/shared/designs';
 
 const tempDirectories: string[] = [];
 const managers: DatabaseManager[] = [];
@@ -101,9 +93,9 @@ describe('session access', () => {
         env: { MAU_CUBE_DEV_ACCESS: 'guest' },
       }),
     ).toBe('guest');
-    expect(
-      resolveSessionAccess({ isPackaged: false, env: { MAU_CUBE_DEV_ACCESS: 'owner' } }),
-    ).toBe('guest');
+    expect(resolveSessionAccess({ isPackaged: false, env: { MAU_CUBE_DEV_ACCESS: 'owner' } })).toBe(
+      'guest',
+    );
     expect(resolveSessionAccess({ isPackaged: false, env: {} })).toBe('guest');
   });
 });
@@ -342,8 +334,9 @@ describe('DesignService', () => {
       expect(service.deleteDesign(saved[1].id)).toEqual({ ok: true, value: { id: saved[1].id } });
     }
     expect(service.createDesign({ name: 'Design 13', facelets: solvedFacelets() }).ok).toBe(true);
-    expect(service.createDesign({ name: 'Design 14', facefaces: solvedFacelets() } as never)).toMatchObject({
+    expect(service.createDesign({ name: 'Design 14' })).toMatchObject({
       ok: false,
+      error: { code: 'INVALID_INPUT' },
     });
   });
 
@@ -401,7 +394,7 @@ describe('DesignService', () => {
   it('rejects malformed progress without changing stored progress', () => {
     const manager = createManager();
     const service = createService(manager);
-    const valid = assignSticker(createBlankDraft(), 0, 'G' as never);
+    const valid = assignSticker(createBlankDraft(), 0, 'R');
     expect(service.saveDesignProgress(valid).ok).toBe(true);
     expect(service.saveDesignProgress({ ...valid, stickers: ['U'] })).toMatchObject({
       ok: false,

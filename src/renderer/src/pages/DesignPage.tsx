@@ -35,6 +35,7 @@ import {
   createBlankDraft,
   draftFromSavedDesign,
   fillWithSolvedColours,
+  hasDraftWork,
 } from '../features/design/designDraft';
 import {
   createSolveSession,
@@ -101,7 +102,9 @@ export function DesignPage({ access }: DesignPageProps) {
   const [view, setView] = useState<DesignView>('editor');
   const [library, setLibrary] = useState<SavedDesign[]>([]);
   const [libraryLimit, setLibraryLimit] = useState<number>(DESIGN_LIBRARY_LIMIT);
-  const [loading, setLoading] = useState(false);
+  // Start in the loading state so the editor never flashes before saved designs
+  // and unfinished progress have loaded (which could overwrite early edits).
+  const [loading, setLoading] = useState(true);
   const [progressReady, setProgressReady] = useState(false);
   const [progressNote, setProgressNote] = useState<string | null>(null);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
@@ -127,7 +130,7 @@ export function DesignPage({ access }: DesignPageProps) {
   // Initial load for registered sessions: library and unfinished draft.
   useEffect(() => {
     if (!registered) {
-      setLoading(false);
+      setLoading(true);
       setProgressReady(false);
       return;
     }
@@ -146,7 +149,7 @@ export function DesignPage({ access }: DesignPageProps) {
           setStorageWarning(libraryResult.error.message);
         }
         if (progressResult.ok) {
-          if (progressResult.value) {
+          if (progressResult.value && hasDraftWork(progressResult.value)) {
             setDraft(progressResult.value);
             setProgressNote('Restored your unfinished design.');
           }
@@ -164,7 +167,7 @@ export function DesignPage({ access }: DesignPageProps) {
 
   // Automatic progress persistence: every draft change replaces older progress.
   useEffect(() => {
-    if (!registered || !progressReady) {
+    if (!registered || !progressReady || !hasDraftWork(draft)) {
       return;
     }
     let ignored = false;
